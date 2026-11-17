@@ -1,0 +1,25 @@
+Login / Register
+
+Admin Panel
+    Sidebar
+    User Management
+        Show all users, avtive / inactive, last login
+    master
+        Category
+        Product
+
+Home    //complete
+About     //complete
+Contact (Nodemailer)     //complete
+Category                 //complete
+
+
+
+//bugs
+Users, Add Products:
+    Debouncing in search  //complete
+    Filter at backend    //complete
+    Pagination  //complete
+    remove card
+    UI Bugs
+    Pagination limits  //complete

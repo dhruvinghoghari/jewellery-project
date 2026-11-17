@@ -1,0 +1,29 @@
+const express = require("express");
+const router = express.Router();
+
+const adminMiddleware = require("../middleware/admin.middleware")
+const authMiddleware = require("../middleware/auth.middleware");
+const {
+  createOrder,
+  getMyOrders,
+  getSingleOrder,
+  getAllOrders,
+  updateOrderStatus,
+} = require("../controllers/order.controllers");
+
+router.post("/create", authMiddleware, createOrder);
+router.get("/my-orders", authMiddleware, getMyOrders);
+// User Only - Get Single Order
+router.get("/my-orders/:orderId", authMiddleware, getSingleOrder);
+
+// Admin Routes
+router.get("/all-orders", authMiddleware, adminMiddleware, getAllOrders);
+
+router.patch(
+  "/update-status/:orderId",
+  authMiddleware,
+  adminMiddleware,
+  updateOrderStatus,
+);
+
+module.exports = router;
