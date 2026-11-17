@@ -26,3 +26,7 @@ temp/
 # OS
 .DS_Store
 Thumbs.db
+
+
+# Ignore uploaded images
+image/
