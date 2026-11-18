@@ -251,7 +251,7 @@ const Checkout = () => {
     toast.success("Address details saved successfully!");
 
     // Navigate To Payment Page
-    navigate("/payment", {
+    navigate("/payments", {
       state: {
         customer: formData,
         items: cartItems,
