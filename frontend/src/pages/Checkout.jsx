@@ -1,8 +1,11 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+
 import CheckoutStepper from "../components/CheckoutStepper";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -13,7 +16,6 @@ import {
   faCity,
   faMap,
   faHashtag,
-  faStickyNote,
   faArrowLeft,
   faLock,
   faShoppingBag,
@@ -21,7 +23,6 @@ import {
   faShieldHalved,
   faGem,
   faGlobe,
-  faBuilding,
   faCreditCard,
 } from "@fortawesome/free-solid-svg-icons";
 
@@ -29,24 +30,35 @@ const Checkout = () => {
   const navigate = useNavigate();
 
   const { cartItems = [] } = useCart();
+  const { user } = useAuth();
 
-  // Customer & Address Details
+  // Form Data
   const [formData, setFormData] = useState({
     fullname: "",
     email: "",
     phone: "",
     address: "",
-    landmark: "",
     city: "",
     state: "",
     country: "India",
     pincode: "",
-    notes: "",
   });
 
-  // Error
-  const [error, setError] = useState("");
+  // Errors
+  const [errors, setErrors] = useState({});
 
+  // Auto Fill Registered User Details
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        fullname: user.username || "",
+        email: user.email || "",
+      }));
+    }
+  }, [user]);
+
+  // Image Base URL
   const imageBaseUrl =
     import.meta.env.VITE_API_URL?.split("/api")[0] || "";
 
@@ -88,54 +100,157 @@ const Checkout = () => {
       ...prev,
       [name]: value,
     }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
   };
+
+  // Handle Mobile Number
+  const handlePhoneChange = (e) => {
+    const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+
+    setFormData((prev) => ({
+      ...prev,
+      phone: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      phone: "",
+    }));
+  };
+
+  // Handle PIN Code
+  const handlePincodeChange = (e) => {
+    const value = e.target.value.replace(/\D/g, "").slice(0, 6);
+
+    setFormData((prev) => ({
+      ...prev,
+      pincode: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      pincode: "",
+    }));
+  };
+
+  // Form Validation
+  const validateForm = () => {
+    const newErrors = {};
+
+    // Full Name
+    if (!formData.fullname.trim()) {
+      newErrors.fullname = "Please enter your full name.";
+    } else if (
+      !/^[a-zA-Z\s.'-]{2,50}$/.test(formData.fullname.trim())
+    ) {
+      newErrors.fullname = "Please enter a valid full name.";
+    }
+
+    // Email
+    if (!formData.email.trim()) {
+      newErrors.email = "Please enter your email address.";
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())
+    ) {
+      newErrors.email = "Please enter a valid email address.";
+    }
+
+    // Phone - Any Starting Digit Allowed
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Please enter your mobile number.";
+    } else if (!/^[0-9]{10}$/.test(formData.phone)) {
+      newErrors.phone =
+        "Mobile number must contain exactly 10 digits.";
+    }
+
+    // Address
+    if (!formData.address.trim()) {
+      newErrors.address = "Please enter your complete address.";
+    } else if (formData.address.trim().length < 5) {
+      newErrors.address =
+        "Address must contain at least 5 characters.";
+    }
+
+    // City
+    if (!formData.city.trim()) {
+      newErrors.city = "Please enter your city.";
+    } else if (!/^[a-zA-Z\s.'-]{2,50}$/.test(formData.city.trim())) {
+      newErrors.city = "Please enter a valid city name.";
+    }
+
+    // State
+    if (!formData.state.trim()) {
+      newErrors.state = "Please enter your state.";
+    } else if (!/^[a-zA-Z\s.'-]{2,50}$/.test(formData.state.trim())) {
+      newErrors.state = "Please enter a valid state name.";
+    }
+
+    // Country
+    if (!formData.country.trim()) {
+      newErrors.country = "Please enter your country.";
+    }
+
+    // PIN Code - Exactly 6 Digits, Cannot Start With 0
+    if (!formData.pincode.trim()) {
+      newErrors.pincode = "Please enter your PIN code.";
+    } else if (!/^[1-9][0-9]{5}$/.test(formData.pincode)) {
+      newErrors.pincode =
+        "PIN code must contain 6 digits and cannot start with 0.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Input Styling
+  const inputClass = (field) =>
+    `w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99] ${
+      errors[field] ? "text-red-700" : ""
+    }`;
+
+  // Input Wrapper Styling
+  const wrapperClass = (field) =>
+    `flex items-center rounded-xl border bg-[#FFFEFC] transition-all ${
+      errors[field]
+        ? "border-red-400 focus-within:ring-4 focus-within:ring-red-100"
+        : "border-[#E9DDCE] focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10"
+    }`;
+
+  // Error Message
+  const ErrorMessage = ({ field }) =>
+    errors[field] ? (
+      <p className="mt-1.5 text-xs font-medium text-red-500">
+        {errors[field]}
+      </p>
+    ) : null;
 
   // Submit Checkout
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError("");
 
+    // Empty Cart
     if (!cartItems.length) {
-      setError("Your cart is empty. Please add products first.");
+      toast.warning(
+        "Your cart is empty. Please add products first."
+      );
       return;
     }
 
-    if (!formData.fullname.trim()) {
-      setError("Please enter your full name.");
+    // Validate Form
+    if (!validateForm()) {
+      toast.error("Please correct the highlighted fields.");
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+    // Success Toast
+    toast.success("Address details saved successfully!");
 
-    if (!/^[6-9]\d{9}$/.test(formData.phone)) {
-      setError("Please enter a valid 10 digit Indian mobile number.");
-      return;
-    }
-
-    if (!formData.address.trim()) {
-      setError("Please enter your complete address.");
-      return;
-    }
-
-    if (!formData.city.trim() || !formData.state.trim()) {
-      setError("Please enter your city and state.");
-      return;
-    }
-
-    if (!/^\d{6}$/.test(formData.pincode)) {
-      setError("Please enter a valid 6 digit PIN code.");
-      return;
-    }
-
-    if (!formData.country.trim()) {
-      setError("Please enter your country.");
-      return;
-    }
-
-    // Navigate to separate Payment Page
+    // Navigate To Payment Page
     navigate("/payment", {
       state: {
         customer: formData,
@@ -150,18 +265,14 @@ const Checkout = () => {
 
   return (
     <div className="min-h-screen bg-[#FCF8F2]">
-
-    
-
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
-        {/* Stepper */}
-        <div className="mb-9 rounded-2xl">
+        {/* CHECKOUT STEPPER */}
+        <div className="mb-9">
           <CheckoutStepper currentStep={2} />
         </div>
 
-        <form onSubmit={handleSubmit}>
-
+        <form onSubmit={handleSubmit} noValidate>
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
 
             {/* LEFT CONTENT */}
@@ -171,7 +282,6 @@ const Checkout = () => {
               <section className="rounded-2xl border border-[#EDE1D2] bg-white p-5 shadow-sm sm:p-7">
 
                 <div className="mb-7 flex items-center gap-4 border-b border-[#F0E7DC] pb-5">
-
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F0E5] text-[#A47743]">
                     <FontAwesomeIcon icon={faUser} className="text-lg" />
                   </div>
@@ -182,24 +292,21 @@ const Checkout = () => {
                     </h2>
 
                     <p className="mt-1 text-xs text-[#9A8774] sm:text-sm">
-                      Enter your personal contact details
+                      Your registered contact details
                     </p>
                   </div>
-
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-                  {/* Full Name */}
-                  <div className="w-full">
-
+                  {/* FULL NAME */}
+                  <div>
                     <label className="mb-2 block text-sm font-semibold text-[#493527]">
                       Full Name <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                      <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                    <div className={wrapperClass("fullname")}>
+                      <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                         <FontAwesomeIcon icon={faUser} />
                       </span>
 
@@ -209,22 +316,26 @@ const Checkout = () => {
                         value={formData.fullname}
                         onChange={handleChange}
                         placeholder="Enter your full name"
-                        className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                        readOnly={!!user}
+                        className={`${inputClass("fullname")} ${
+                          user
+                            ? "cursor-not-allowed bg-[#F8F3EC]"
+                            : ""
+                        }`}
                       />
-
                     </div>
+
+                    <ErrorMessage field="fullname" />
                   </div>
 
-                  {/* Email */}
-                  <div className="w-full">
-
+                  {/* EMAIL */}
+                  <div>
                     <label className="mb-2 block text-sm font-semibold text-[#493527]">
                       Email Address <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                      <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                    <div className={wrapperClass("email")}>
+                      <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                         <FontAwesomeIcon icon={faEnvelope} />
                       </span>
 
@@ -234,22 +345,26 @@ const Checkout = () => {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="example@gmail.com"
-                        className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                        readOnly={!!user}
+                        className={`${inputClass("email")} ${
+                          user
+                            ? "cursor-not-allowed bg-[#F8F3EC]"
+                            : ""
+                        }`}
                       />
-
                     </div>
+
+                    <ErrorMessage field="email" />
                   </div>
 
-                  {/* Phone */}
-                  <div className="w-full sm:col-span-2">
-
+                  {/* PHONE */}
+                  <div className="sm:col-span-2">
                     <label className="mb-2 block text-sm font-semibold text-[#493527]">
                       Mobile Number <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                      <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                    <div className={wrapperClass("phone")}>
+                      <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                         <FontAwesomeIcon icon={faPhone} />
                       </span>
 
@@ -257,13 +372,15 @@ const Checkout = () => {
                         type="tel"
                         name="phone"
                         value={formData.phone}
-                        onChange={handleChange}
+                        onChange={handlePhoneChange}
                         placeholder="Enter 10 digit mobile number"
                         maxLength={10}
-                        className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                        inputMode="numeric"
+                        className={inputClass("phone")}
                       />
-
                     </div>
+
+                    <ErrorMessage field="phone" />
                   </div>
 
                 </div>
@@ -273,9 +390,11 @@ const Checkout = () => {
               <section className="rounded-2xl border border-[#EDE1D2] bg-white p-5 shadow-sm sm:p-7">
 
                 <div className="mb-7 flex items-center gap-4 border-b border-[#F0E7DC] pb-5">
-
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F0E5] text-[#A47743]">
-                    <FontAwesomeIcon icon={faTruckFast} className="text-lg" />
+                    <FontAwesomeIcon
+                      icon={faTruckFast}
+                      className="text-lg"
+                    />
                   </div>
 
                   <div>
@@ -287,21 +406,18 @@ const Checkout = () => {
                       Where should we deliver your jewellery?
                     </p>
                   </div>
-
                 </div>
 
                 <div className="space-y-5">
 
-                  {/* Complete Address */}
-                  <div className="w-full">
-
+                  {/* COMPLETE ADDRESS */}
+                  <div>
                     <label className="mb-2 block text-sm font-semibold text-[#493527]">
                       Complete Address <span className="text-red-500">*</span>
                     </label>
 
-                    <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                      <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                    <div className={wrapperClass("address")}>
+                      <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                         <FontAwesomeIcon icon={faLocationDot} />
                       </span>
 
@@ -311,52 +427,23 @@ const Checkout = () => {
                         value={formData.address}
                         onChange={handleChange}
                         placeholder="House number, street, area..."
-                        className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                        className={inputClass("address")}
                       />
-
                     </div>
-                  </div>
 
-                  {/* Landmark */}
-                  <div className="w-full">
-
-                    <label className="mb-2 block text-sm font-semibold text-[#493527]">
-                      Landmark
-                      <span className="ml-2 text-xs font-normal text-[#AA9A89]">
-                        (Optional)
-                      </span>
-                    </label>
-
-                    <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                      <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
-                        <FontAwesomeIcon icon={faBuilding} />
-                      </span>
-
-                      <input
-                        type="text"
-                        name="landmark"
-                        value={formData.landmark}
-                        onChange={handleChange}
-                        placeholder="Nearby landmark (Optional)"
-                        className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
-                      />
-
-                    </div>
+                    <ErrorMessage field="address" />
                   </div>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-                    {/* City */}
-                    <div className="w-full">
-
+                    {/* CITY */}
+                    <div>
                       <label className="mb-2 block text-sm font-semibold text-[#493527]">
                         City <span className="text-red-500">*</span>
                       </label>
 
-                      <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                        <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                      <div className={wrapperClass("city")}>
+                        <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                           <FontAwesomeIcon icon={faCity} />
                         </span>
 
@@ -366,22 +453,21 @@ const Checkout = () => {
                           value={formData.city}
                           onChange={handleChange}
                           placeholder="Enter city"
-                          className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                          className={inputClass("city")}
                         />
-
                       </div>
+
+                      <ErrorMessage field="city" />
                     </div>
 
-                    {/* State */}
-                    <div className="w-full">
-
+                    {/* STATE */}
+                    <div>
                       <label className="mb-2 block text-sm font-semibold text-[#493527]">
                         State <span className="text-red-500">*</span>
                       </label>
 
-                      <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                        <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                      <div className={wrapperClass("state")}>
+                        <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                           <FontAwesomeIcon icon={faMap} />
                         </span>
 
@@ -391,22 +477,21 @@ const Checkout = () => {
                           value={formData.state}
                           onChange={handleChange}
                           placeholder="Enter state"
-                          className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                          className={inputClass("state")}
                         />
-
                       </div>
+
+                      <ErrorMessage field="state" />
                     </div>
 
-                    {/* Country */}
-                    <div className="w-full">
-
+                    {/* COUNTRY */}
+                    <div>
                       <label className="mb-2 block text-sm font-semibold text-[#493527]">
                         Country <span className="text-red-500">*</span>
                       </label>
 
-                      <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                        <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                      <div className={wrapperClass("country")}>
+                        <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                           <FontAwesomeIcon icon={faGlobe} />
                         </span>
 
@@ -416,22 +501,21 @@ const Checkout = () => {
                           value={formData.country}
                           onChange={handleChange}
                           placeholder="Enter country"
-                          className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                          className={inputClass("country")}
                         />
-
                       </div>
+
+                      <ErrorMessage field="country" />
                     </div>
 
-                    {/* PIN Code */}
-                    <div className="w-full">
-
+                    {/* PIN CODE */}
+                    <div>
                       <label className="mb-2 block text-sm font-semibold text-[#493527]">
                         PIN Code <span className="text-red-500">*</span>
                       </label>
 
-                      <div className="flex items-center rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                        <span className="flex w-12 shrink-0 items-center justify-center text-[#A47743]">
+                      <div className={wrapperClass("pincode")}>
+                        <span className="flex w-12 shrink-0 justify-center text-[#A47743]">
                           <FontAwesomeIcon icon={faHashtag} />
                         </span>
 
@@ -439,67 +523,29 @@ const Checkout = () => {
                           type="text"
                           name="pincode"
                           value={formData.pincode}
-                          onChange={handleChange}
-                          placeholder="6 digit PIN code"
+                          onChange={handlePincodeChange}
+                          placeholder="Enter 6 digit PIN code"
                           maxLength={6}
-                          className="w-full bg-transparent py-3.5 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
+                          inputMode="numeric"
+                          className={inputClass("pincode")}
                         />
-
                       </div>
+
+                      <ErrorMessage field="pincode" />
                     </div>
 
                   </div>
-
-                  {/* Order Notes */}
-                  <div>
-
-                    <label className="mb-2 block text-sm font-semibold text-[#493527]">
-                      Order Notes
-                      <span className="ml-2 text-xs font-normal text-[#AA9A89]">
-                        (Optional)
-                      </span>
-                    </label>
-
-                    <div className="flex items-start rounded-xl border border-[#E9DDCE] bg-[#FFFEFC] transition-all focus-within:border-[#A47743] focus-within:ring-4 focus-within:ring-[#A47743]/10">
-
-                      <span className="flex w-12 justify-center pt-4 text-[#A47743]">
-                        <FontAwesomeIcon icon={faStickyNote} />
-                      </span>
-
-                      <textarea
-                        name="notes"
-                        value={formData.notes}
-                        onChange={handleChange}
-                        rows={3}
-                        placeholder="Special delivery instructions..."
-                        className="w-full resize-none bg-transparent py-3 pr-4 text-sm text-[#493527] outline-none placeholder:text-[#B9AA99]"
-                      />
-
-                    </div>
-                  </div>
-
                 </div>
               </section>
-
-              {/* ERROR MESSAGE */}
-              {error && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                  {error}
-                </div>
-              )}
-
             </div>
 
-            {/* RIGHT SIDE SUMMARY */}
+            {/* RIGHT SIDE ORDER SUMMARY */}
             <aside className="lg:sticky lg:top-24">
-
               <div className="overflow-hidden rounded-2xl border border-[#EDE1D2] bg-white shadow-sm">
 
-                {/* Summary Header */}
+                {/* SUMMARY HEADER */}
                 <div className="bg-[#75452D] p-6 text-white">
-
                   <div className="flex items-center gap-3">
-
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10">
                       <FontAwesomeIcon icon={faShoppingBag} />
                     </div>
@@ -513,19 +559,15 @@ const Checkout = () => {
                         {cartItems.length} Items in your cart
                       </p>
                     </div>
-
                   </div>
                 </div>
 
                 <div className="p-5 sm:p-6">
 
-                  {/* Products */}
+                  {/* PRODUCTS */}
                   <div className="max-h-[360px] space-y-4 overflow-y-auto">
-
                     {cartItems.length > 0 ? (
-
                       cartItems.map((item) => {
-
                         const price = Number(
                           item.price || item.product?.price || 0
                         );
@@ -548,7 +590,6 @@ const Checkout = () => {
                             key={item._id || item.product?._id}
                             className="flex gap-3 border-b border-[#F0E7DC] pb-4"
                           >
-
                             <img
                               src={imageUrl}
                               alt={
@@ -563,7 +604,6 @@ const Checkout = () => {
                             />
 
                             <div className="min-w-0 flex-1">
-
                               <h3 className="line-clamp-2 text-sm font-bold text-[#493527]">
                                 {item.productname ||
                                   item.product?.productname}
@@ -580,16 +620,12 @@ const Checkout = () => {
                               <p className="mt-2 text-sm font-bold text-[#75452D]">
                                 ₹{formatPrice(price * quantity)}
                               </p>
-
                             </div>
                           </div>
                         );
                       })
-
                     ) : (
-
                       <div className="py-8 text-center">
-
                         <FontAwesomeIcon
                           icon={faShoppingBag}
                           className="mb-3 text-3xl text-[#C8AD8C]"
@@ -605,15 +641,14 @@ const Checkout = () => {
                         >
                           Continue Shopping
                         </Link>
-
                       </div>
                     )}
-
                   </div>
 
-                  {/* Price Breakdown */}
+                  {/* PRICE BREAKDOWN */}
                   <div className="mt-6 space-y-4 border-t border-[#F0E7DC] pt-5">
 
+                    {/* SUBTOTAL */}
                     <div className="flex justify-between text-sm text-[#927D69]">
                       <span>Subtotal</span>
 
@@ -622,6 +657,7 @@ const Checkout = () => {
                       </span>
                     </div>
 
+                    {/* GST */}
                     <div className="flex justify-between text-sm text-[#927D69]">
                       <span>GST</span>
 
@@ -630,6 +666,7 @@ const Checkout = () => {
                       </span>
                     </div>
 
+                    {/* SHIPPING */}
                     <div className="flex justify-between text-sm text-[#927D69]">
                       <span>Shipping Fee</span>
 
@@ -640,23 +677,19 @@ const Checkout = () => {
                       </span>
                     </div>
 
+                    {/* FREE SHIPPING MESSAGE */}
                     {subtotal > 0 && subtotal < 999 && (
-
                       <div className="rounded-xl bg-[#FCF6ED] p-3">
-
                         <p className="text-xs leading-5 text-[#A47743]">
-                          Add ₹{formatPrice(999 - subtotal)} more to unlock
-                          free shipping!
+                          Add ₹{formatPrice(999 - subtotal)} more to
+                          unlock free shipping!
                         </p>
-
                       </div>
                     )}
 
-                    {/* Total */}
+                    {/* TOTAL */}
                     <div className="border-t border-dashed border-[#E9DDCE] pt-5">
-
                       <div className="flex items-center justify-between">
-
                         <span className="font-bold text-[#493527]">
                           Total Amount
                         </span>
@@ -664,74 +697,68 @@ const Checkout = () => {
                         <span className="text-2xl font-bold text-[#75452D]">
                           ₹{formatPrice(total)}
                         </span>
-
                       </div>
 
                       <p className="mt-2 text-right text-[11px] text-[#AA9A89]">
                         Including calculated GST and applicable charges
                       </p>
-
                     </div>
-
                   </div>
 
-                  {/* Continue To Payment */}
+                  {/* CONTINUE TO PAYMENT */}
                   <button
                     type="submit"
                     disabled={cartItems.length === 0}
                     className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl bg-[#75452D] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-[#75452D]/20 transition-all hover:bg-[#5E3724] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-
                     <FontAwesomeIcon icon={faCreditCard} />
-
                     Continue to Payment
-
                   </button>
 
-                  {/* Back to Cart */}
+                  {/* BACK TO CART */}
                   <Link
                     to="/cart"
                     className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-[#927D69] transition hover:text-[#75452D]"
                   >
-
                     <FontAwesomeIcon icon={faArrowLeft} />
                     Back to Cart
-
                   </Link>
 
-                  {/* Trust */}
+                  {/* TRUST SECTION */}
                   <div className="mt-6 border-t border-[#F0E7DC] pt-5">
-
                     <div className="flex items-center justify-center gap-2 text-xs text-[#927D69]">
-
                       <FontAwesomeIcon
                         icon={faShieldHalved}
                         className="text-[#A47743]"
                       />
-
                       Your information is protected
-
                     </div>
 
                     <div className="mt-4 flex items-center justify-center gap-5 text-[10px] text-[#A99580]">
-
                       <span>
-                        <FontAwesomeIcon icon={faLock} className="mr-1" />
+                        <FontAwesomeIcon
+                          icon={faLock}
+                          className="mr-1"
+                        />
                         Secure
                       </span>
 
                       <span>
-                        <FontAwesomeIcon icon={faTruckFast} className="mr-1" />
+                        <FontAwesomeIcon
+                          icon={faTruckFast}
+                          className="mr-1"
+                        />
                         Delivery
                       </span>
 
                       <span>
-                        <FontAwesomeIcon icon={faGem} className="mr-1" />
+                        <FontAwesomeIcon
+                          icon={faGem}
+                          className="mr-1"
+                        />
                         Premium
                       </span>
-
                     </div>
-
                   </div>
 
                 </div>
