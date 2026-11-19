@@ -132,33 +132,26 @@ const Payments = () => {
 
       return;
     }
-if (paymentMethod === "cod") {
-  setLoading(true);
 
-  try {
-    await OrderSuccessPopup({
-      total,
-      paymentMethod,
-      onContinue: () => {
-        navigate("/");
-      },
-    });
-  } finally {
-    setLoading(false);
-  }
-}
-    // COD Order Success Popup
+    // COD Order Success Popup - Only Once
     if (paymentMethod === "cod") {
       setLoading(true);
 
-      OrderSuccessPopup({
-        total,
-        paymentMethod,
-        onContinue: () => {
-          setLoading(false);
-          navigate("/");
-        },
-      });
+      try {
+        await OrderSuccessPopup({
+          total,
+          paymentMethod,
+          onContinue: () => {
+            navigate("/", { replace: true });
+          },
+        });
+      } catch (error) {
+        console.error("Order popup error:", error);
+      } finally {
+        setLoading(false);
+      }
+
+      return;
     }
   };
 
