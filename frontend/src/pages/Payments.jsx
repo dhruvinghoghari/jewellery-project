@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
 import CheckoutStepper from "../components/CheckoutStepper";
+import OrderSuccessPopup from "../components/OrderSuccessPopup";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -104,6 +105,8 @@ const Payments = () => {
   const handlePayment = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     // Card Payment Warning
     if (paymentMethod === "card") {
       await Swal.fire({
@@ -130,44 +133,18 @@ const Payments = () => {
       return;
     }
 
-    // COD Order
+    // COD Order Success Popup
     if (paymentMethod === "cod") {
-      if (loading) return;
-
       setLoading(true);
 
-      const result = await Swal.fire({
-        title: "Order Placed Successfully!",
-        html: `
-          <p style="color:#927D69;font-size:14px;">
-            Your jewellery order has been placed successfully.
-          </p>
-
-          <h2 style="color:#75452D;margin-top:15px;font-size:28px;font-weight:700;">
-            ₹${formatPrice(total)}
-          </h2>
-
-          <p style="font-size:13px;color:#A99580;margin-top:10px;">
-            Payment Method: Cash on Delivery
-          </p>
-
-          <p style="font-size:13px;color:#A99580;margin-top:8px;">
-            Thank you for shopping with Jewelora ❤️
-          </p>
-        `,
-        icon: "success",
-        confirmButtonText: "Continue Shopping",
-        confirmButtonColor: "#75452D",
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        width: "min(92vw, 420px)",
+      OrderSuccessPopup({
+        total,
+        paymentMethod,
+        onContinue: () => {
+          setLoading(false);
+          navigate("/");
+        },
       });
-
-      setLoading(false);
-
-      if (result.isConfirmed) {
-        navigate("/");
-      }
     }
   };
 
