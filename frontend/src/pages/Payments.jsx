@@ -132,7 +132,21 @@ const Payments = () => {
 
       return;
     }
+if (paymentMethod === "cod") {
+  setLoading(true);
 
+  try {
+    await OrderSuccessPopup({
+      total,
+      paymentMethod,
+      onContinue: () => {
+        navigate("/");
+      },
+    });
+  } finally {
+    setLoading(false);
+  }
+}
     // COD Order Success Popup
     if (paymentMethod === "cod") {
       setLoading(true);
