@@ -1,131 +1,149 @@
-
 const mongoose = require("mongoose");
 
-// Order Item Schema
+// 1. Order Product Schema
 const orderItemSchema = new mongoose.Schema({
   product: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "addProduct",
     required: true,
   },
+
   productname: {
     type: String,
     required: true,
   },
+
   thumbnail: {
     type: String,
-    default: "",
+    required: true,
   },
+
   price: {
     type: Number,
     required: true,
+    min: 0,
   },
+
   quantity: {
     type: Number,
     required: true,
     min: 1,
   },
+
   gst: {
     type: Number,
-    default: 3,
-  },
-  itemTotal: {
-    type: Number,
     required: true,
+    min: 0,
   },
+
   gstAmount: {
     type: Number,
     required: true,
+    min: 0,
+  },
+
+  subtotal: {
+    type: Number,
+    required: true,
+    min: 0,
   },
 });
 
-// Main Order Schema
+// 2. Main Order Schema
 const orderSchema = new mongoose.Schema(
   {
-    orderId: {
+    // Customer Information
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: "User",
+    },
+
+    fullname: {
       type: String,
-      unique: true,
+      required: true,
+      trim: true,
+    },
+
+    email: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    phone: {
+      type: String,
       required: true,
     },
 
-    user: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "user",
-  required: true,
-},
+    // Delivery Address
+    address: {
+      type: String,
+      required: true,
+    },
 
-    orderItems: {
+    city: {
+      type: String,
+      required: true,
+    },
+
+    state: {
+      type: String,
+      required: true,
+    },
+
+    country: {
+      type: String,
+      required: true,
+    },
+
+    pincode: {
+      type: String,
+      required: true,
+    },
+
+    // Ordered Products
+    items: {
       type: [orderItemSchema],
       required: true,
-    },
-
-    customer: {
-      fullname: {
-        type: String,
-        required: true,
-      },
-      email: {
-        type: String,
-        required: true,
-      },
-      phone: {
-        type: String,
-        required: true,
+      validate: {
+        validator: function (value) {
+          return value.length > 0;
+        },
+        message: "Order must contain at least one product",
       },
     },
 
-    shippingAddress: {
-      address: {
-        type: String,
-        required: true,
-      },
-      city: {
-        type: String,
-        required: true,
-      },
-      state: {
-        type: String,
-        required: true,
-      },
-      country: {
-        type: String,
-        required: true,
-      },
-      pincode: {
-        type: String,
-        required: true,
-      },
-    },
-
-    notes: {
-      type: String,
-      default: "",
-    },
-
+    // Price Details
     subtotal: {
       type: Number,
       required: true,
+      min: 0,
     },
 
     gstAmount: {
       type: Number,
       required: true,
+      min: 0,
     },
 
     shipping: {
       type: Number,
-      required: true,
+      default: 0,
+      min: 0,
     },
 
     total: {
       type: Number,
       required: true,
+      min: 0,
     },
 
+    // Payment Information
     paymentMethod: {
       type: String,
-      enum: ["COD"],
-      default: "COD",
+      enum: ["cod"],
+      required: true,
     },
 
     paymentStatus: {
@@ -134,21 +152,37 @@ const orderSchema = new mongoose.Schema(
       default: "Pending",
     },
 
+    transactionId: {
+      type: String,
+      default: "",
+    },
+
+    // Order Information
+    orderId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+
     orderStatus: {
       type: String,
       enum: [
-        "Processing",
+        "Pending",
         "Confirmed",
+        "Processing",
         "Shipped",
         "Delivered",
         "Cancelled",
       ],
-      default: "Processing",
+      default: "Pending",
     },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-module.exports = mongoose.model("Order", orderSchema);
+// 3. Export Model
+const Order = mongoose.model("Order", orderSchema);
+
+module.exports = Order;

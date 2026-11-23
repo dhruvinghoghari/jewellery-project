@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
+import API from "../axios/api";
+
 import CheckoutStepper from "../components/CheckoutStepper";
 import OrderSuccessPopup from "../components/OrderSuccessPopup";
 
@@ -42,14 +44,12 @@ const Payments = () => {
 
   // Payment States
   const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [selectedOnlinePayment, setSelectedOnlinePayment] =
-    useState("Cards");
+  const [selectedOnlinePayment, setSelectedOnlinePayment] = useState("Cards");
   const [loading, setLoading] = useState(false);
   const [paymentWarning, setPaymentWarning] = useState("");
 
   // Image Base URL
-  const imageBaseUrl =
-    import.meta.env.VITE_API_URL?.split("/api")[0] || "";
+  const imageBaseUrl = import.meta.env.VITE_API_URL?.split("/api")[0] || "";
 
   // Format Price
   const formatPrice = (amount) =>
@@ -133,25 +133,111 @@ const Payments = () => {
       return;
     }
 
-    // COD Order Success Popup - Only Once
+    // COD - Create Order in Backend
     if (paymentMethod === "cod") {
       setLoading(true);
 
       try {
+        // Customer Details
+        const orderCustomer = {
+          fullname: customer.fullname || customer.name || "",
+          email: customer.email || "",
+          phone: customer.phone || "",
+          address: customer.address || "",
+          city: customer.city || "",
+          state: customer.state || "",
+          country: customer.country || "India",
+          pincode: customer.pincode || "",
+        };
+
+        // Convert Cart Items into Backend Format
+        const orderItems = items.map((item) => {
+          const productId =
+            item.product?._id ||
+            (typeof item.product === "string" ? item.product : null) ||
+            item.productId?._id ||
+            item.productId ||
+            null;
+
+          return {
+            product: productId,
+            quantity: Number(item.quantity || 1),
+          };
+        });
+
+        // Validate Product IDs
+        const invalidProduct = orderItems.some(
+          (item) =>
+            !item.product ||
+            !Number.isInteger(item.quantity) ||
+            item.quantity < 1
+        );
+
+        if (invalidProduct) {
+          throw new Error(
+            "Product information is missing. Please go back to your cart and try again."
+          );
+        }
+
+        // Backend API Request
+        const response = await API.post("/order/create", {
+          ...orderCustomer,
+          items: orderItems,
+          paymentMethod: "cod",
+        });
+
+        // Check API Response
+        if (!response.data?.success || !response.data?.order) {
+          throw new Error(
+            response.data?.message || "Unable to place your order."
+          );
+        }
+
+        // Get Created Order From Backend
+        const createdOrder = response.data.order;
+
+        // Get Backend Order ID
+        const orderId = createdOrder.orderId;
+
+        // Get Backend Total
+        const orderTotal = createdOrder.total ?? total;
+
+        // Show Success Popup After Successful Order Creation
         await OrderSuccessPopup({
-          total,
-          paymentMethod,
+          orderId: orderId,
+          total: orderTotal,
+          paymentMethod: createdOrder.paymentMethod || "cod",
+
           onContinue: () => {
             navigate("/", { replace: true });
           },
+
+          onMyOrders: () => {
+            navigate("/my-orders", { replace: true });
+          },
         });
+
       } catch (error) {
-        console.error("Order popup error:", error);
+        console.error(
+          "Create Order Error:",
+          error.response?.data || error
+        );
+
+        Swal.fire({
+          icon: "error",
+          title: "Order Failed",
+          text:
+            error.response?.data?.message ||
+            error.message ||
+            "Something went wrong while placing your order. Please try again.",
+          confirmButtonText: "OK",
+          confirmButtonColor: "#75452D",
+          background: "#FFFCF7",
+          color: "#3D2B1F",
+        });
       } finally {
         setLoading(false);
       }
-
-      return;
     }
   };
 
@@ -341,8 +427,8 @@ const Payments = () => {
                       </p>
 
                       <p className="mt-2 text-xs leading-6 text-[#927D69]">
-                        You can pay when your jewellery order is delivered
-                        to your address. Please keep the exact amount ready.
+                        You can pay when your jewellery order is delivered to
+                        your address. Please keep the exact amount ready.
                       </p>
                     </div>
 
@@ -442,6 +528,7 @@ const Payments = () => {
 
             {/* DELIVERY DETAILS */}
             <section className="rounded-3xl border border-[#E9D9C5] bg-white p-5 shadow-sm sm:p-8">
+
               <div className="mb-6 flex items-center justify-between border-b border-[#F0E7DC] pb-5">
                 <div>
                   <h2 className="font-serif text-xl font-bold text-[#3D2B1F] sm:text-2xl">
@@ -555,8 +642,7 @@ const Payments = () => {
 
                     const quantity = Number(item.quantity || 1);
 
-                    const image =
-                      item.thumbnail || item.product?.thumbnail;
+                    const image = item.thumbnail || item.product?.thumbnail;
 
                     const imageUrl = image
                       ? `${imageBaseUrl}${image}`
@@ -602,6 +688,7 @@ const Payments = () => {
 
                 {/* PRICE DETAILS */}
                 <div className="mt-6 space-y-4 border-t border-[#F0E7DC] pt-5">
+
                   <div className="flex justify-between text-sm text-gray-500">
                     <span>Subtotal</span>
 
@@ -648,9 +735,12 @@ const Payments = () => {
                   </p>
 
                   <p className="mt-2 text-sm font-semibold text-[#75452D]">
-                    {paymentOptions.find(
-                      (option) => option.id === paymentMethod
-                    )?.title}
+                    {
+                      paymentOptions.find(
+                        (option) => option.id === paymentMethod
+                      )?.title
+                    }
+
                     {paymentMethod === "razorpay" &&
                       ` - ${selectedOnlinePayment}`}
                   </p>
@@ -671,7 +761,6 @@ const Payments = () => {
                     ) : (
                       <>
                         Place Order
-
                         <FontAwesomeIcon
                           icon={faArrowLeft}
                           className="rotate-180"

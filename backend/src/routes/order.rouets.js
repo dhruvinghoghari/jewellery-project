@@ -7,23 +7,27 @@ const {
   createOrder,
   getMyOrders,
   getSingleOrder,
+    cancelOrder,
   getAllOrders,
   updateOrderStatus,
 } = require("../controllers/order.controllers");
 
 router.post("/create", authMiddleware, createOrder);
 router.get("/my-orders", authMiddleware, getMyOrders);
-// User Only - Get Single Order
+// Cancel Order
+router.patch("/cancel/:orderId", authMiddleware, cancelOrder);
+
+// // User Only - Get Single Order
 router.get("/my-orders/:orderId", authMiddleware, getSingleOrder);
 
-// Admin Routes
+// // Admin Routes
 router.get("/all-orders", authMiddleware, adminMiddleware, getAllOrders);
 
-router.patch(
-  "/update-status/:orderId",
-  authMiddleware,
-  adminMiddleware,
-  updateOrderStatus,
-);
+// router.patch(
+//   "/update-status/:orderId",
+//   authMiddleware,
+//   adminMiddleware,
+//   updateOrderStatus,
+// );
 
 module.exports = router;

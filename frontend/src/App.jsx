@@ -32,6 +32,7 @@ import Payments from "./pages/Payments"
 import OrderSuccess from "./pages/OrderSuccess";
 import OrderDetails from "./pages/OrderDetails";
 import Chatbot from "./components/Chatbot/Chatbot"
+import MyOrders from "./pages/MyOrders";
 
 
 // import Category from "./admin/Category";
@@ -65,7 +66,8 @@ function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/payments" element={<Payments />} />
           <Route path="/order-success" element={<OrderSuccess />} />
-          <Route path="/order-details/:id" element={<OrderDetails />} />
+          <Route path="/my-orders/:orderId" element={<OrderDetails />} />
+            <Route path="/my-orders" element={<MyOrders />} />
           
 
           {/* PAGE NOT FOUND */}

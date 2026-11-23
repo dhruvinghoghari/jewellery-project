@@ -1,385 +1,572 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import API from "../axios/api";
+import Swal from "sweetalert2";
 
-import React from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import OrderTrackingStepper from "../components/OrderTrackingStepper";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
   faArrowLeft,
-  faBox,
+  faHashtag,
   faCalendarDays,
-  faCheck,
-  faCreditCard,
-  faLocationDot,
-  faTruckFast,
   faBoxOpen,
-  faGem,
-  faPhone,
+  faIndianRupeeSign,
+  faLocationDot,
   faUser,
+  faPhone,
+  faEnvelope,
+  faCreditCard,
+  faTruckFast,
+  faCircleXmark,
+  faGem,
+  faReceipt,
+  faShieldHalved,
+  faCheckCircle,
 } from "@fortawesome/free-solid-svg-icons";
 
 const OrderDetails = () => {
-  const { id } = useParams();
-  const location = useLocation();
+  const { orderId } = useParams();
 
-  // MyOrders page માંથી આવેલ order
-  const receivedOrder = location.state?.order;
+  const IMAGE_URL = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
 
-  // Temporary demo data for direct page access
-  const demoOrder = {
-    _id: id || "JL202611001",
-    date: "03 Nov 2026",
-    status: "Delivered",
-    paymentMethod: "Cash on Delivery",
-    subtotal: 4500,
-    gst: 99,
-    shipping: 0,
-    totalAmount: 4599,
+  const [order, setOrder] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    items: [
-      {
-        name: "Elegant Gold Ring",
-        price: 2500,
-        quantity: 1,
-        material: "Gold",
-      },
-      {
-        name: "Classic Gold Earrings",
-        price: 2000,
-        quantity: 1,
-        material: "Gold",
-      },
-    ],
+  const formatPrice = (price) => Number(price || 0).toLocaleString("en-IN");
 
-    address: {
-      name: "Customer Name",
-      phone: "+91 98765 43210",
-      street: "123, Example Street",
-      city: "Surat",
-      state: "Gujarat",
-      pincode: "395001",
-    },
+  const formatDate = (date) =>
+    new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+
+  // Fetch Order Details
+  const fetchOrderDetails = async () => {
+    try {
+      setLoading(true);
+
+      const res = await API.get(`/order/my-orders/${orderId}`);
+
+      if (res.data.success) {
+        setOrder(res.data.order);
+      }
+    } catch (error) {
+      console.log("Fetch Order Details Error:", error);
+      setOrder(null);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const order = {
-    ...demoOrder,
-    ...receivedOrder,
-    address: receivedOrder?.address || demoOrder.address,
-    items: receivedOrder?.items || demoOrder.items,
+  useEffect(() => {
+    fetchOrderDetails();
+  }, [orderId]);
+
+  // Cancel Order
+  const handleCancelOrder = async () => {
+    try {
+      const result = await Swal.fire({
+        title: "Cancel Order?",
+        text: "Are you sure you want to cancel this order?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#A88241",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, Cancel Order",
+        cancelButtonText: "Keep Order",
+        reverseButtons: true,
+      });
+
+      if (!result.isConfirmed) return;
+
+      const res = await API.patch(`/order/cancel/${orderId}`);
+
+      if (res.data.success) {
+        await Swal.fire({
+          title: "Order Cancelled!",
+          text: "Your order has been cancelled successfully.",
+          icon: "success",
+          confirmButtonColor: "#A88241",
+        });
+
+        await fetchOrderDetails();
+      }
+    } catch (error) {
+      Swal.fire({
+        title: "Error!",
+        text: error.response?.data?.message || "Unable to cancel order.",
+        icon: "error",
+        confirmButtonColor: "#A88241",
+      });
+    }
   };
 
-  const steps = [
-    {
-      title: "Order Placed",
-      description: "Your order has been successfully placed.",
-    },
-    {
-      title: "Processing",
-      description: "Your jewellery is being prepared.",
-    },
-    {
-      title: "Shipped",
-      description: "Your order is on its way.",
-    },
-    {
-      title: "Delivered",
-      description: "Your order has been delivered.",
-    },
-  ];
+  // Loading
+  if (loading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F5F2] px-4">
+        <span className="h-11 w-11 animate-spin rounded-full border-[3px] border-[#E8DCCB] border-t-[#A88241]" />
 
-  const statusIndex = {
-    Processing: 1,
-    Shipped: 2,
-    Delivered: 3,
-    Cancelled: -1,
-  };
+        <p className="mt-4 text-center text-sm font-medium text-[#6E5D4F]">
+          Loading order details...
+        </p>
+      </div>
+    );
+  }
 
-  const currentStep = statusIndex[order.status] ?? 0;
-  const isCancelled = order.status === "Cancelled";
+  // Not Found
+  if (!order) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F5F2] px-4">
+        <div className="w-full max-w-md rounded-xl border border-[#E8DCCB] bg-white p-6 text-center sm:p-9">
+          <FontAwesomeIcon
+            icon={faBoxOpen}
+            className="text-5xl text-[#A88241]"
+          />
 
-  const formatPrice = (price) =>
-    Number(price || 0).toLocaleString("en-IN");
+          <h2 className="mt-5 text-xl font-bold text-[#3D2B1F]">
+            Order Not Found
+          </h2>
+
+          <p className="mt-2 text-sm text-[#8C7A6B]">
+            We couldn't find the order you're looking for.
+          </p>
+
+          <Link
+            to="/my-orders"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-[#A88241] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#3D2B1F]"
+          >
+            <FontAwesomeIcon icon={faArrowLeft} />
+            Back to My Orders
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Status Style
+  const statusStyle =
+    order.orderStatus === "Delivered"
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+      : order.orderStatus === "Cancelled"
+        ? "bg-rose-50 text-rose-700 border-rose-200"
+        : order.orderStatus === "Shipped"
+          ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+          : "bg-[#F8F0E5] text-[#A88241] border-[#E8DCCB]";
+
+  // Reusable Section Heading
+  const SectionHeading = ({ icon, title, subtitle }) => (
+    <div className="mb-4 flex min-w-0 items-center gap-3 sm:mb-5">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F8F0E5] text-sm text-[#A88241]">
+        <FontAwesomeIcon icon={icon} />
+      </div>
+
+      <div className="min-w-0">
+        <h3 className="text-[15px] font-bold text-[#3D2B1F]">{title}</h3>
+
+        <p className="mt-0.5 text-xs text-[#9A8978]">{subtitle}</p>
+      </div>
+    </div>
+  );
+
+  // Reusable Detail Row
+  const DetailRow = ({ icon, label, value }) => (
+    <div className="flex items-start gap-3 border-b border-[#F1EAE1] py-3 last:border-0">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F8F0E5] text-xs text-[#A88241]">
+        <FontAwesomeIcon icon={icon} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-[#A18E79]">
+          {label}
+        </p>
+
+        <p className="mt-1 break-words text-sm font-semibold leading-5 text-[#3D2B1F]">
+          {value || "Not available"}
+        </p>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-[#FCF6ED] px-4 py-10 md:py-14">
-      <div className="max-w-6xl mx-auto">
-
-        {/* Back Button */}
+    <div className="min-h-screen overflow-x-hidden bg-[#F7F5F2] px-3 py-5 sm:px-5 sm:py-7 lg:px-6 lg:py-8">
+      <div className="mx-auto w-full max-w-7xl">
+        {/* Back Navigation */}
         <Link
           to="/my-orders"
-          className="inline-flex items-center gap-2 text-[#806B58] hover:text-[#B58A50] mb-8 transition"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[#8B704D] transition hover:text-[#3D2B1F] sm:mb-5"
         >
           <FontAwesomeIcon icon={faArrowLeft} />
-          Back to My Orders
+          My Orders
         </Link>
 
-        {/* Heading */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-          <div>
-            <p className="text-[#B58A50] uppercase tracking-[4px] text-xs font-semibold mb-3">
-              Your Purchase Details
+        {/* Page Heading */}
+        <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#A88241]">
+              JEWELORA ACCOUNT
             </p>
 
-            <h1 className="text-3xl md:text-4xl font-serif text-[#3D2B1F] mb-2">
+            <h1 className="mt-1 text-xl font-bold text-[#3D2B1F] sm:text-2xl">
               Order Details
             </h1>
 
-            <p className="text-sm text-[#806B58]">
-              Order ID: #{order._id}
+            <p className="mt-1 text-xs text-[#8C7A6B] sm:text-sm">
+              Your order information and delivery updates.
             </p>
           </div>
-
-          <span
-            className={`px-5 py-2 rounded-full text-sm font-semibold w-fit ${
-              isCancelled
-                ? "bg-red-100 text-red-700"
-                : "bg-green-100 text-green-700"
-            }`}
-          >
-            {order.status}
-          </span>
         </div>
 
-        {/* Tracking Timeline */}
-        <div className="bg-white border border-[#E8DCCB] rounded-2xl p-6 md:p-8 mb-6">
-          <h2 className="text-xl font-serif text-[#3D2B1F] mb-8">
-            Order Tracking
-          </h2>
+        {/* Main Order Card */}
+        <div className="w-full overflow-hidden rounded-xl border border-[#E9E2D9] bg-white shadow-sm">
+          {/* Order Information */}
+          <div className="grid grid-cols-2 gap-4 border-b border-[#EDE7DF] bg-[#FFFCF8] px-4 py-5 sm:grid-cols-4 sm:px-6">
+            {/* Order Number */}
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#9A8978]">
+                ORDER NUMBER
+              </p>
 
-          {isCancelled ? (
-            <div className="bg-red-50 text-red-700 rounded-xl p-5">
-              <h3 className="font-semibold mb-1">Order Cancelled</h3>
-              <p className="text-sm">
-                This order has been cancelled.
+              <p className="mt-2 flex min-w-0 items-center gap-2 break-all text-sm font-bold text-[#3D2B1F]">
+                <FontAwesomeIcon
+                  icon={faHashtag}
+                  className="shrink-0 text-[#A88241]"
+                />
+                {order.orderId}
               </p>
             </div>
-          ) : (
-            <div className="relative">
-              <div className="absolute left-5 top-5 bottom-5 w-0.5 bg-[#E8DCCB]" />
 
-              <div
-                className="absolute left-5 top-5 w-0.5 bg-[#B58A50] transition-all"
-                style={{
-                  height: `${(currentStep / (steps.length - 1)) * 100}%`,
-                  maxHeight: "calc(100% - 40px)",
-                }}
+            {/* Order Date */}
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#9A8978]">
+                ORDER DATE
+              </p>
+
+              <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-[#3D2B1F]">
+                <FontAwesomeIcon
+                  icon={faCalendarDays}
+                  className="shrink-0 text-[#A88241]"
+                />
+                {formatDate(order.createdAt)}
+              </p>
+            </div>
+
+            {/* Total Amount */}
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#9A8978]">
+                TOTAL AMOUNT
+              </p>
+
+              <p className="mt-2 flex items-center gap-1 text-base font-bold text-[#A88241]">
+                <FontAwesomeIcon icon={faIndianRupeeSign} className="text-sm" />
+                {formatPrice(order.total)}
+              </p>
+            </div>
+
+            {/* Order Status */}
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-[#9A8978]">
+                ORDER STATUS
+              </p>
+
+              <span
+                className={`mt-2 inline-flex w-fit items-center gap-2 rounded-md border px-3 py-2 text-xs font-bold ${statusStyle}`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {order.orderStatus}
+              </span>
+            </div>
+          </div>
+          <div className="space-y-6 p-4 sm:space-y-7 sm:p-6">
+            {/* Order Tracking */}
+            <section>
+              <SectionHeading
+                icon={faTruckFast}
+                title="Order Tracking"
+                subtitle="Track your order delivery progress"
               />
 
-              <div className="space-y-8 relative">
-                {steps.map((step, index) => {
-                  const completed = index <= currentStep;
+              {/* Tracking design is handled inside OrderTrackingStepper */}
+              <OrderTrackingStepper status={order.orderStatus} />
+            </section>
+
+            <div className="border-t border-[#EEE8E0]" />
+
+            {/* Ordered Products */}
+            <section>
+              <SectionHeading
+                icon={faGem}
+                title="Ordered Products"
+                subtitle={`${order.items?.length || 0} items in this order`}
+              />
+
+              <div className="divide-y divide-[#EEE8E0] border-y border-[#EEE8E0]">
+                {order.items?.map((item, index) => {
+                  const imagePath = item.thumbnail
+                    ? `${IMAGE_URL}/${String(item.thumbnail).replace(/^\/+/, "")}`
+                    : "";
+
+                  const itemTotal =
+                    Number(item.subtotal || 0) + Number(item.gstAmount || 0);
 
                   return (
-                    <div key={step.title} className="flex gap-5">
-                      <div
-                        className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center z-10 ${
-                          completed
-                            ? "bg-[#B58A50] text-white"
-                            : "bg-[#F3E9D8] text-[#B49A78]"
-                        }`}
-                      >
-                        <FontAwesomeIcon
-                          icon={completed ? faCheck : faBox}
-                        />
+                    <div
+                      key={item._id || index}
+                      className="flex flex-col gap-3 py-4 min-[480px]:flex-row min-[480px]:items-center"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+                        {imagePath ? (
+                          <img
+                            src={imagePath}
+                            alt={item.productname}
+                            className="h-[68px] w-[68px] shrink-0 rounded-lg border border-[#EAE2D8] bg-[#FCF8F2] object-cover sm:h-[76px] sm:w-[76px]"
+                          />
+                        ) : (
+                          <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-lg bg-[#F8F0E5] text-[#A88241] sm:h-[76px] sm:w-[76px]">
+                            <FontAwesomeIcon
+                              icon={faBoxOpen}
+                              className="text-2xl"
+                            />
+                          </div>
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <h4 className="break-words text-sm font-bold text-[#3D2B1F]">
+                            {item.productname}
+                          </h4>
+
+                          <p className="mt-1 text-xs text-[#8C7A6B]">
+                            ₹{formatPrice(item.price)} × {item.quantity}
+                          </p>
+
+                          <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
+                            <span className="rounded bg-[#F8F0E5] px-2 py-1 font-medium text-[#8C704B]">
+                              Qty: {item.quantity}
+                            </span>
+
+                            <span className="rounded bg-[#F8F0E5] px-2 py-1 font-medium text-[#8C704B]">
+                              GST: {item.gst}%
+                            </span>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="pt-1">
-                        <h3
-                          className={`font-semibold ${
-                            completed
-                              ? "text-[#3D2B1F]"
-                              : "text-[#A99784]"
-                          }`}
-                        >
-                          {step.title}
-                        </h3>
+                      <div className="flex items-center justify-between border-t border-[#F0EAE2] pt-3 min-[480px]:min-w-28 min-[480px]:flex-col min-[480px]:items-end min-[480px]:justify-center min-[480px]:border-0 min-[480px]:pt-0">
+                        <p className="text-[11px] text-[#9A8978]">Item Total</p>
 
-                        <p className="text-sm text-[#806B58] mt-1">
-                          {step.description}
+                        <p className="flex items-center gap-1 text-base font-bold text-[#A88241]">
+                          <FontAwesomeIcon
+                            icon={faIndianRupeeSign}
+                            className="text-xs"
+                          />
+                          {formatPrice(itemTotal)}
                         </p>
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
-          )}
-        </div>
+            </section>
 
-        {/* Products */}
-        <div className="bg-white border border-[#E8DCCB] rounded-2xl p-6 md:p-8 mb-6">
-          <div className="flex items-center gap-3 mb-6">
-            <FontAwesomeIcon
-              icon={faGem}
-              className="text-[#B58A50] text-xl"
-            />
-            <h2 className="text-xl font-serif text-[#3D2B1F]">
-              Ordered Products
-            </h2>
-          </div>
+            <div className="border-t border-[#EEE8E0]" />
 
-          <div className="space-y-5">
-            {order.items.map((item, index) => {
-              const product = item.product || {};
+            {/* Delivery and Payment */}
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-7">
+              {/* Delivery Address */}
+              <div className="min-w-0">
+                <SectionHeading
+                  icon={faLocationDot}
+                  title="Delivery Address"
+                  subtitle="Your shipping information"
+                />
 
-              const name =
-                item.name || item.productname || product.productname || "Jewellery Product";
+                <div className="rounded-lg border border-[#EEE5DA] bg-[#FFFCF8] px-3 sm:px-4">
+                  <DetailRow
+                    icon={faUser}
+                    label="Full Name"
+                    value={order.fullname}
+                  />
 
-              return (
-                <div
-                  key={item._id || index}
-                  className="flex items-center justify-between gap-4 border-b border-[#E8DCCB] pb-5 last:border-0 last:pb-0"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-xl bg-[#F8F0E5] flex items-center justify-center shrink-0">
-                      <FontAwesomeIcon
-                        icon={faGem}
-                        className="text-[#B58A50] text-2xl"
-                      />
+                  <DetailRow
+                    icon={faPhone}
+                    label="Phone Number"
+                    value={order.phone}
+                  />
+
+                  <DetailRow
+                    icon={faEnvelope}
+                    label="Email Address"
+                    value={order.email}
+                  />
+
+                  <DetailRow
+                    icon={faLocationDot}
+                    label="Complete Address"
+                    value={[
+                      order.address,
+                      order.city,
+                      order.state,
+                      order.country,
+                      order.pincode,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  />
+                </div>
+              </div>
+
+              {/* Payment Details */}
+              <div className="min-w-0">
+                <SectionHeading
+                  icon={faCreditCard}
+                  title="Payment Details"
+                  subtitle="Your payment information"
+                />
+
+                <div className="overflow-hidden rounded-lg border border-[#EEE5DA] bg-[#FFFCF8]">
+                  <div className="flex items-center gap-3 border-b border-[#EEE5DA] px-3 py-4 sm:px-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F8F0E5] text-[#A88241]">
+                      <FontAwesomeIcon icon={faCreditCard} />
                     </div>
 
-                    <div>
-                      <h3 className="font-semibold text-[#3D2B1F]">
-                        {name}
-                      </h3>
-
-                      <p className="text-sm text-[#806B58] mt-1">
-                        Quantity: {item.quantity || 1}
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-[#9A8978]">
+                        Payment Method
                       </p>
 
-                      {item.material && (
-                        <p className="text-xs text-[#9B8875] mt-1">
-                          Material: {item.material}
-                        </p>
-                      )}
+                      <p className="mt-1 break-words text-sm font-bold uppercase text-[#3D2B1F]">
+                        {order.paymentMethod}
+                      </p>
                     </div>
                   </div>
 
-                  <p className="font-semibold text-[#3D2B1F] whitespace-nowrap">
-                    ₹{formatPrice(
-                      Number(item.price || 0) * Number(item.quantity || 1)
-                    )}
+                  <div className="flex items-center justify-between gap-2 border-b border-[#EEE5DA] px-3 py-4 sm:px-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F8F0E5] text-[#A88241]">
+                        <FontAwesomeIcon icon={faShieldHalved} />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-[#9A8978]">
+                          Payment Status
+                        </p>
+
+                        <p className="mt-1 text-sm font-bold text-[#3D2B1F]">
+                          {order.paymentStatus}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="shrink-0 rounded-full bg-[#F8F0E5] px-2.5 py-1.5 text-[10px] font-bold text-[#A88241] sm:px-3">
+                      {order.paymentStatus}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3 px-3 py-4 sm:px-4">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F8F0E5] text-[#A88241]">
+                      <FontAwesomeIcon icon={faTruckFast} />
+                    </div>
+
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-[#9A8978]">Order Status</p>
+
+                      <p className="mt-1 break-words text-sm font-bold text-[#3D2B1F]">
+                        {order.orderStatus}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div className="border-t border-[#EEE8E0]" />
+
+            {/* Price Summary */}
+            <section>
+              <SectionHeading
+                icon={faReceipt}
+                title="Price Summary"
+                subtitle="A breakdown of your order amount"
+              />
+
+              <div className="w-full max-w-md">
+                <div className="space-y-4 border-y border-[#EEE5DA] py-5">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-sm text-[#806F5F]">Subtotal</span>
+
+                    <span className="text-sm font-semibold text-[#3D2B1F]">
+                      ₹{formatPrice(order.subtotal)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-sm text-[#806F5F]">GST</span>
+
+                    <span className="text-sm font-semibold text-[#3D2B1F]">
+                      ₹{formatPrice(order.gstAmount)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-sm text-[#806F5F]">
+                      Shipping Charges
+                    </span>
+
+                    <span className="text-sm font-semibold text-emerald-700">
+                      {Number(order.shipping || 0) === 0
+                        ? "FREE"
+                        : `₹${formatPrice(order.shipping)}`}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 py-5">
+                  <div>
+                    <h4 className="text-base font-bold text-[#3D2B1F]">
+                      Total Amount
+                    </h4>
+
+                    <p className="mt-1 text-xs text-[#9A8978]">
+                      Inclusive of all applicable charges
+                    </p>
+                  </div>
+
+                  <p className="flex shrink-0 items-center gap-1 text-xl font-bold text-[#A88241] sm:text-2xl">
+                    <FontAwesomeIcon
+                      icon={faIndianRupeeSign}
+                      className="text-base"
+                    />
+                    {formatPrice(order.total)}
                   </p>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Address and Payment */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-
-          {/* Shipping Address */}
-          <div className="bg-white border border-[#E8DCCB] rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-5">
-              <FontAwesomeIcon
-                icon={faLocationDot}
-                className="text-[#B58A50] text-xl"
-              />
-              <h2 className="text-xl font-serif text-[#3D2B1F]">
-                Shipping Address
-              </h2>
-            </div>
-
-            <div className="space-y-3 text-sm text-[#806B58]">
-              <p className="font-semibold text-[#3D2B1F]">
-                <FontAwesomeIcon icon={faUser} className="mr-3 text-[#B58A50]" />
-                {order.address.name}
-              </p>
-
-              <p>
-                {order.address.street}
-              </p>
-
-              <p>
-                {order.address.city}, {order.address.state} - {order.address.pincode}
-              </p>
-
-              <p>
-                <FontAwesomeIcon icon={faPhone} className="mr-3 text-[#B58A50]" />
-                {order.address.phone}
-              </p>
-            </div>
+              </div>
+            </section>
           </div>
 
-          {/* Payment Details */}
-          <div className="bg-white border border-[#E8DCCB] rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-5">
-              <FontAwesomeIcon
-                icon={faCreditCard}
-                className="text-[#B58A50] text-xl"
-              />
-              <h2 className="text-xl font-serif text-[#3D2B1F]">
-                Payment Details
-              </h2>
-            </div>
+          {/* Bottom Actions */}
+          <div className="flex flex-col-reverse gap-3 border-t border-[#E9E2D9] bg-[#FFFCF8] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <Link
+              to="/my-orders"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#DCCBB2] bg-white px-5 py-2.5 text-sm font-semibold text-[#3D2B1F] transition hover:bg-[#F8F0E5] sm:w-auto"
+            >
+              <FontAwesomeIcon icon={faArrowLeft} />
+              Back to My Orders
+            </Link>
 
-            <div className="space-y-4 text-sm">
-              <div className="flex justify-between gap-3">
-                <span className="text-[#806B58]">Payment Method</span>
-                <span className="font-medium text-[#3D2B1F]">
-                  {order.paymentMethod}
-                </span>
-              </div>
-
-              <div className="flex justify-between gap-3">
-                <span className="text-[#806B58]">Payment Status</span>
-                <span className="font-medium text-[#3D2B1F]">
-                  {order.paymentStatus || "Pending"}
-                </span>
-              </div>
-
-              <div className="border-t border-[#E8DCCB] pt-4 space-y-3">
-                <div className="flex justify-between">
-                  <span className="text-[#806B58]">Subtotal</span>
-                  <span className="text-[#3D2B1F]">
-                    ₹{formatPrice(order.subtotal)}
-                  </span>
-                </div>
-
-                <div className="flex justify-between">
-                  <span className="text-[#806B58]">GST</span>
-                  <span className="text-[#3D2B1F]">
-                    ₹{formatPrice(order.gst)}
-                  </span>
-                </div>
-
-                <div className="flex justify-between">
-                  <span className="text-[#806B58]">Shipping</span>
-                  <span className="text-[#3D2B1F]">
-                    {Number(order.shipping || 0) === 0
-                      ? "Free"
-                      : `₹${formatPrice(order.shipping)}`}
-                  </span>
-                </div>
-
-                <div className="border-t border-[#E8DCCB] pt-4 flex justify-between">
-                  <span className="font-semibold text-[#3D2B1F]">
-                    Grand Total
-                  </span>
-                  <span className="text-xl font-bold text-[#B58A50]">
-                    ₹{formatPrice(order.totalAmount)}
-                  </span>
-                </div>
-              </div>
-            </div>
+            {order.orderStatus === "Pending" && (
+              <button
+                onClick={handleCancelOrder}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white sm:w-auto"
+              >
+                <FontAwesomeIcon icon={faCircleXmark} />
+                Cancel Order
+              </button>
+            )}
           </div>
-
         </div>
-
-        {/* Footer */}
-        <div className="text-center mt-10">
-          <p className="text-[#806B58] text-sm mb-4">
-            Thank you for choosing Jewelora.
-          </p>
-
-          <Link
-            to="/product"
-            className="inline-flex items-center gap-2 bg-[#B58A50] hover:bg-[#94703F] text-white px-7 py-3 rounded-xl font-semibold transition"
-          >
-            Continue Shopping
-            <FontAwesomeIcon icon={faTruckFast} />
-          </Link>
-        </div>
-
       </div>
     </div>
   );

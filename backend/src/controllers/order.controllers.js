@@ -1,79 +1,69 @@
+const addProductModel = require("../models/addproduct");
 const Order = require("../models/order");
-const Cart = require("../models/cart");
-const Product = require("../models/addproduct");
-const authModel = require("../models/auth");
-const mongoose = require("mongoose");
-
-const getUserId = (req) => {
-  return req.user?.id;
-};
 
 const createOrder = async (req, res) => {
   try {
-    const userId = getUserId(req);
+    const userId = req.user.id;
 
-    // Get Checkout Details
-    const { fullname, phone, address, city, state, country, pincode, notes } =
-      req.body;
+    const {
+      fullname,
+      email,
+      phone,
+      address,
+      city,
+      state,
+      country,
+      pincode,
+      items,
+      paymentMethod,
+    } = req.body;
 
-    // Validate Required Fields
+    // Required Fields Validation
     if (
       !fullname ||
+      !email ||
       !phone ||
       !address ||
       !city ||
       !state ||
       !country ||
-      !pincode
+      !pincode ||
+      !items ||
+      !paymentMethod
     ) {
       return res.status(400).json({
         success: false,
-        message: "Please fill all required checkout details",
+        message: "Please provide all required order details",
       });
     }
 
-    if (!userId) {
-      return res.status(401).json({
-        success: false,
-        message: "Please login first",
-      });
-    }
-
-    const user = await authModel.findById(userId);
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User Not found",
-      });
-    }
-
-    // Get user email from database
-    const userEmail = user.email;
-
-    // Get user's cart
-    const cart = await Cart.findOne({
-      user: userId,
-    }).populate("items.product");
-
-    if (!cart || cart.items.length === 0) {
+    // Payment Method Validation
+    if (paymentMethod !== "cod") {
       return res.status(400).json({
         success: false,
-        message: "Your cart is empty",
+        message: "Only Cash on Delivery payment is available",
       });
     }
 
-    // Create order items
+    // Items Validation
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid products data",
+      });
+    }
+
     const orderItems = [];
 
     let subtotal = 0;
     let gstAmount = 0;
 
-    // Check each cart product
-    for (const item of cart.items) {
-      const product = item.product;
+    // Loop Through Products
+    for (const item of items) {
+      const productId = item.product;
 
-      // Product not found
+      const product = await addProductModel.findById(productId);
+
       if (!product) {
         return res.status(404).json({
           success: false,
@@ -81,15 +71,22 @@ const createOrder = async (req, res) => {
         });
       }
 
-      // Check product status
       if (product.status !== "Active") {
         return res.status(400).json({
           success: false,
-          message: `${product.productname} is not available`,
+          message: `${product.productname} is currently unavailable`,
         });
       }
 
-      // Check product stock
+      // Quantity Validation
+      if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid product quantity",
+        });
+      }
+
+      // Stock Validation
       if (product.stock < item.quantity) {
         return res.status(400).json({
           success: false,
@@ -97,108 +94,72 @@ const createOrder = async (req, res) => {
         });
       }
 
-      // Product Price and GST
-
       const price = product.price;
-      const quantity = item.quantity;
       const gst = product.gst || 0;
 
-      // calcaulate Amount
+      const itemSubtotal = price * item.quantity;
+      const itemGstAmount = (itemSubtotal * gst) / 100;
 
-      const itemTotal = price * quantity;
-      const itemGst = (itemTotal * gst) / 100;
+      subtotal += itemSubtotal;
+      gstAmount += itemGstAmount;
 
-      // Update Subtotal and GST
-
-      subtotal += itemTotal;
-      gstAmount += itemGst;
-
-      // Add Product to Order Items
+      // Store Product Details
       orderItems.push({
         product: product._id,
         productname: product.productname,
         thumbnail: product.thumbnail,
-        price,
-        quantity,
-        gst,
-        itemTotal,
-        gstAmount: itemGst,
+        price: price,
+        quantity: item.quantity,
+        gst: gst,
+        gstAmount: itemGstAmount,
+        subtotal: itemSubtotal,
       });
     }
 
-    // Shipping Calculation
     const shipping = 0;
 
-    // Final Order Total
     const total = subtotal + gstAmount + shipping;
 
-    // Generate Order ID
-    const randomNumber = Math.floor(100000 + Math.random() * 900000);
+    const orderId = `JWL-${Date.now()}`;
 
-    const orderId = `ORD-${randomNumber}`;
-
-    // Create New Order
-    const newOrder = await Order.create({
-      orderId,
+    const newOrder = new Order({
       user: userId,
-      orderItems,
 
-      customer: {
-        fullname,
-        email: userEmail,
-        phone,
-      },
+      fullname,
+      email,
+      phone,
 
-      shippingAddress: {
-        address,
-        city,
-        state,
-        country,
-        pincode,
-      },
+      address,
+      city,
+      state,
+      country,
+      pincode,
 
-      notes: notes || "",
+      items: orderItems,
+
       subtotal,
       gstAmount,
       shipping,
       total,
 
-      paymentMethod: "COD",
+      paymentMethod,
       paymentStatus: "Pending",
-      orderStatus: "Processing",
+
+      orderId,
+      orderStatus: "Pending",
     });
 
-    // Update Product Stock
+    await newOrder.save();
+
+    // Update Product Stock 10 che 1 order karo to 9 batave
     for (const item of orderItems) {
-      const updatedProduct = await Product.findOneAndUpdate(
-        {
-          _id: item.product,
-          stock: { $gte: item.quantity },
-          status: "Active",
+      await addProductModel.findByIdAndUpdate(item.product, {
+        $inc: {
+          stock: -item.quantity,
         },
-        {
-          $inc: {
-            stock: -item.quantity,
-          },
-        },
-        { new: true },
-      );
-
-      if (!updatedProduct) {
-        await Order.findByIdAndDelete(newOrder._id);
-
-        return res.status(400).json({
-          success: false,
-          message: `${item.productname} is out of stock`,
-        });
-      }
+      });
     }
 
-    // Clear User Cart
-    cart.items = [];
-    await cart.save();
-
-    // Success Response
     return res.status(201).json({
       success: true,
       message: "Order placed successfully",
@@ -219,34 +180,31 @@ const getMyOrders = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    const orders = await Order.find({ user: userId })
-      .sort({ createdAt: -1 });
-
+    const orders = await Order.find({ user: userId }).sort({ createdAt: -1 });
     return res.status(200).json({
       success: true,
-      message: "My orders fetched successfully",
+      message: "My Orders Fetch Successfully",
       totalOrders: orders.length,
       orders,
     });
-
   } catch (error) {
     console.log("Get My Orders Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch my orders",
+      message: "Something went wrong while fetching orders",
     });
   }
 };
 
-// Get Single Order Details
+// Get Single Order
 const getSingleOrder = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { orderId } = req.params;
+    const orderId = req.params.orderId;
 
     const order = await Order.findOne({
-      orderId,
+      orderId: orderId,
       user: userId,
     });
 
@@ -259,70 +217,30 @@ const getSingleOrder = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Order details fetched successfully",
+      message: "Order fetched successfully",
       order,
     });
-
   } catch (error) {
     console.log("Get Single Order Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to fetch order details",
+      message: "Something went wrong while fetching order",
     });
   }
 };
 
+// cancelorder
 
-// Admin - Get All Orders
-const getAllOrders = async (req, res) => {
+const cancelOrder = async (req, res) => {
   try {
-    const orders = await Order.find().sort({ createdAt: -1 });
+    const userId = req.user.id;
 
-    return res.status(200).json({
-      success: true,
-      message: "All orders fetched successfully",
-      totalOrders: orders.length,
-      orders,
+    const orderId = req.params.orderId;
+    const order = await Order.findOne({
+      orderId: orderId,
+      user: userId,
     });
-
-  } catch (error) {
-    console.log("Get All Orders Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch all orders",
-    });
-  }
-};
-
-
-// Admin - Update Order Status
-const updateOrderStatus = async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    const { orderStatus } = req.body;
-
-    const allowedStatus = [
-      "Processing",
-      "Confirmed",
-      "Shipped",
-      "Delivered",
-      "Cancelled",
-    ];
-
-    if (!allowedStatus.includes(orderStatus)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid order status",
-      });
-    }
-
-    const order = await Order.findOneAndUpdate(
-      { orderId },
-      { orderStatus },
-      { new: true, runValidators: true }
-    );
 
     if (!order) {
       return res.status(404).json({
@@ -331,20 +249,69 @@ const updateOrderStatus = async (req, res) => {
       });
     }
 
+    if (order.orderStatus !== "Pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Only pending orders can be cancelled",
+      });
+    }
+
+    order.orderStatus = "Cancelled";
+
+    await order.save();
+
+    for (const item of order.items) {
+      await addProductModel.findByIdAndUpdate(item.product, {
+        $inc: {
+          stock: item.quantity,
+        },
+      });
+    }
+
     return res.status(200).json({
       success: true,
-      message: "Order status updated successfully",
+      message: "Order cancelled successfully",
       order,
     });
-
   } catch (error) {
-    console.log("Update Order Status Error:", error);
+    console.log("Cancel Order Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Failed to update order status",
+      message: "Something went wrong while cancelling order",
     });
   }
 };
 
-module.exports = { createOrder,getMyOrders,getSingleOrder,getAllOrders,updateOrderStatus}
+// Admin Order Management
+
+// Admin - Get All Orders
+const getAllOrders = async (req, res) => {
+  try {
+    const orders = await Order.find().sort({
+      createdAt: -1,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "All Orders Fetched Successfully",
+      totalOrders: orders.length,
+      orders,
+    });
+  } catch (error) {
+    console.log("Get All Orders Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong while fetching all orders",
+    });
+  }
+};
+
+module.exports = {
+  createOrder,
+  getMyOrders,
+  getSingleOrder,
+  cancelOrder,
+  getAllOrders,
+};
