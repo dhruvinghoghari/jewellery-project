@@ -10,6 +10,7 @@ const {
     cancelOrder,
   getAllOrders,
   updateOrderStatus,
+    updatePaymentStatus,
 } = require("../controllers/order.controllers");
 
 router.post("/create", authMiddleware, createOrder);
@@ -23,11 +24,16 @@ router.get("/my-orders/:orderId", authMiddleware, getSingleOrder);
 // // Admin Routes
 router.get("/all-orders", authMiddleware, adminMiddleware, getAllOrders);
 
-// router.patch(
-//   "/update-status/:orderId",
-//   authMiddleware,
-//   adminMiddleware,
-//   updateOrderStatus,
-// );
+router.patch(
+  "/update-status/:orderId",
+  authMiddleware,
+  adminMiddleware,
+  updateOrderStatus,
+);
 
+// paymentstatus update
+router.patch(
+  "/update-payment-status/:orderId",
+  updatePaymentStatus
+);
 module.exports = router;
