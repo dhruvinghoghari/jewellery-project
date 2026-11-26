@@ -1,12 +1,11 @@
-
 const Category = require("../models/category");
 
-// Add Category
+// ADD CATEGORY
 const addCategory = async (req, res) => {
   try {
-    const { categoryName, description, status } = req.body;
+    const { categoryName, status } = req.body;
 
-    // Check category name
+    // Category Name Validation
     if (!categoryName || !categoryName.trim()) {
       return res.status(400).json({
         success: false,
@@ -14,7 +13,15 @@ const addCategory = async (req, res) => {
       });
     }
 
-    // Check duplicate category
+    // Status Validation
+    if (status && !["Active", "Inactive"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category status",
+      });
+    }
+
+    // Duplicate Category Check
     const existingCategory = await Category.findOne({
       categoryName: categoryName.trim(),
     });
@@ -26,11 +33,10 @@ const addCategory = async (req, res) => {
       });
     }
 
-    // Create new category
+    // Create Category
     const newCategory = await Category.create({
       categoryName: categoryName.trim(),
-      description,
-      status,
+      status: status || "Active",
     });
 
     return res.status(201).json({
@@ -38,50 +44,76 @@ const addCategory = async (req, res) => {
       message: "Category added successfully",
       category: newCategory,
     });
-
   } catch (error) {
+    console.log("Add Category Error:", error);
+
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
 
-
-
-
-// Get All Categories
+// GET ALL CATEGORIES
 const getAllCategories = async (req, res) => {
   try {
-    const categories = await Category.find().sort({
+    const { search } = req.query;
+
+    let query = {};
+
+    // SEARCH FILTER
+    if (search && search.trim()) {
+      const searchValue = search.trim();
+
+      query.categoryName = {
+        $regex: searchValue,
+        $options: "i",
+      };
+    }
+
+    // FETCH CATEGORIES
+    const categories = await Category.find(query).sort({
       createdAt: -1,
     });
 
     return res.status(200).json({
       success: true,
       message: "Categories fetched successfully",
-      totalCategories: categories.length,
       categories,
     });
-
   } catch (error) {
+    console.log("Get All Categories Error:", error);
+
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
 
-
-
-
-// Update Category
+// UPDATE CATEGORY
 const updateCategory = async (req, res) => {
   try {
     const { id } = req.params;
-    const { categoryName, description, status } = req.body;
+    const { categoryName, status } = req.body;
 
-    // Check category exists
+    // Category Name Validation
+    if (!categoryName || !categoryName.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Category name is required",
+      });
+    }
+
+    // Status Validation
+    if (status && !["Active", "Inactive"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category status",
+      });
+    }
+
+    // Find Category
     const category = await Category.findById(id);
 
     if (!category) {
@@ -91,46 +123,23 @@ const updateCategory = async (req, res) => {
       });
     }
 
-    // Check empty category name
-    if (categoryName !== undefined && !categoryName.trim()) {
+    // Duplicate Category Check
+    const existingCategory = await Category.findOne({
+      categoryName: categoryName.trim(),
+      _id: { $ne: id },
+    });
+
+    if (existingCategory) {
       return res.status(400).json({
         success: false,
-        message: "Category name cannot be empty",
+        message: "Category name already exists",
       });
     }
 
-    // Check duplicate category name
-    if (categoryName !== undefined) {
-      const existingCategory = await Category.findOne({
-        categoryName: categoryName.trim(),
-        _id: { $ne: id },
-      });
+    // Update Category
+    category.categoryName = categoryName.trim();
 
-      if (existingCategory) {
-        return res.status(400).json({
-          success: false,
-          message: "Category name already exists",
-        });
-      }
-    }
-
-    // Update category
-    if (categoryName !== undefined) {
-      category.categoryName = categoryName.trim();
-    }
-
-    if (description !== undefined) {
-      category.description = description;
-    }
-
-    if (status !== undefined) {
-      if (!["Active", "Inactive"].includes(status)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid category status",
-        });
-      }
-
+    if (status) {
       category.status = status;
     }
 
@@ -141,21 +150,21 @@ const updateCategory = async (req, res) => {
       message: "Category updated successfully",
       category,
     });
-
   } catch (error) {
+    console.log("Update Category Error:", error);
+
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
 
-// Delete Category
+// DELETE CATEGORY
 const deleteCategory = async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Find category
     const category = await Category.findById(id);
 
     if (!category) {
@@ -165,26 +174,71 @@ const deleteCategory = async (req, res) => {
       });
     }
 
-    // Delete category
     await Category.findByIdAndDelete(id);
 
     return res.status(200).json({
       success: true,
       message: "Category deleted successfully",
     });
-
   } catch (error) {
+    console.log("Delete Category Error:", error);
+
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
 
+// UPDATE CATEGORY STATUS
+const updateCategoryStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
 
+    // Status Validation
+    if (!["Active", "Inactive"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid category status",
+      });
+    }
+
+    // Find Category
+    const category = await Category.findById(id);
+
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found",
+      });
+    }
+
+    // Update Status
+    category.status = status;
+
+    await category.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Category status updated successfully",
+      category,
+    });
+  } catch (error) {
+    console.log("Update Category Status Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+// EXPORT CONTROLLERS
 module.exports = {
   addCategory,
   getAllCategories,
   updateCategory,
-  deleteCategory
+  deleteCategory,
+  updateCategoryStatus,
 };

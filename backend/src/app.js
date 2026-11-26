@@ -11,6 +11,8 @@ const cartRoutes = require("./routes/cart.rouets");
 const contactRoutes = require("./routes/contact.routes");
 const wishlistRoutes = require("./routes/wishlist.routes")
 const orderRoutes= require ("./routes/order.rouets")
+const categoryRoutes = require("./routes/category.rouets");
+const dashboardRoutes = require("./routes/dashboard.routes");
 
 const app = express();
 
@@ -36,6 +38,8 @@ app.use("/profiles", express.static(path.join(process.cwd(), "profiles")));
 app.use("/api/auth", authroutes);
 app.use("/api", addproductRoutes);
 app.use("/api/user", userRoutes);
+app.use("/api/category", categoryRoutes);
+app.use("/api/admin/dashboard", dashboardRoutes);
 
 // User Panel: public product routes
 app.use("/api/public", userProductRoutes);

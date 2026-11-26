@@ -14,9 +14,11 @@ import useDebounce from "../hooks/useDebounce";
 
 function AddProduct() {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+
   const debouncedSearch = useDebounce(search, 300); //debounce
 
   const [isopen, setIsOpen] = useState(false);
@@ -108,6 +110,24 @@ function AddProduct() {
     }
   };
 
+  // GET ACTIVE CATEGORIES
+  const getActiveCategories = async () => {
+    try {
+      const response = await API.get("/category/all");
+
+      if (response.data.success) {
+        const activeCategories = (response.data.categories || []).filter(
+          (category) => category.status === "Active",
+        );
+
+        setCategories(activeCategories);
+      }
+    } catch (error) {
+      console.error("Get Categories Error:", error);
+      toast.error("Categories load failed");
+    }
+  };
+
   // Search અથવા status બદલાય ત્યારે page 1 પર જવું
   useEffect(() => {
     setCurrentPage(1);
@@ -117,6 +137,10 @@ function AddProduct() {
   useEffect(() => {
     getProducts(currentPage);
   }, [currentPage, debouncedSearch, statusFilter, limit, sortBy]);
+
+  useEffect(() => {
+    getActiveCategories();
+  }, []);
 
   const inputClass =
     "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 outline-none transition duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
@@ -371,33 +395,11 @@ function AddProduct() {
     }
   };
 
-  // // SEARCH + STATUS FILTER
-  // const filteredProduct = products.filter((product) => {
-  //   const searchText = debouncedSearch.trim().toLowerCase();
-
-  //   const matchesSearch =
-  //     product.productname?.toLowerCase().includes(searchText) ||
-  //     product.sku?.toLowerCase().includes(searchText);
-
-  //   const productStatus = String(product.status || "Active").toLowerCase();
-
-  //   const matchesStatus =
-  //     statusFilter === "All" || productStatus === statusFilter.toLowerCase();
-
-  //   return matchesSearch && matchesStatus;
-  // });
 
   const totalProduct = totalProducts;
   const filteredProduct = products;
 
-  // const totalActive = products.filter(
-  //   (product) => String(product.status || "").toLowerCase() === "active",
-  // ).length;
-
-  // const totalInactive = products.filter(
-  //   (product) => String(product.status || "").toLowerCase() === "inactive",
-  // ).length;
-
+ 
   return (
     <div className="min-h-screen rounded-2xl border border-slate-200 bg-[#F5F7FB] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
@@ -505,11 +507,15 @@ function AddProduct() {
                         <option value="" disabled>
                           Select Category
                         </option>
-                        <option value="Rings">Rings</option>
-                        <option value="Necklaces">Necklaces</option>
-                        <option value="Earrings">Earrings</option>
-                        <option value="Bracelets">Bracelets</option>
-                        <option value="Pendants">Pendants</option>
+
+                        {categories.map((category) => (
+                          <option
+                            key={category._id}
+                            value={category.categoryName}
+                          >
+                            {category.categoryName}
+                          </option>
+                        ))}
                       </select>
                     </div>
 

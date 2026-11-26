@@ -10,12 +10,6 @@ const categorySchema = new mongoose.Schema(
       unique: true,
     },
 
-    description: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-
     status: {
       type: String,
       enum: ["Active", "Inactive"],

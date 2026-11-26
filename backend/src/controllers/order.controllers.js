@@ -474,6 +474,23 @@ if (!order) {
   });
 }
 
+// COD Payment Validation
+if (paymentStatus === "Paid") {
+  if (order.paymentMethod === "cod" && order.orderStatus !== "Delivered") {
+    return res.status(400).json({
+      success: false,
+      message: "COD payment can only be marked as Paid after delivery",
+    });
+  }
+
+  if (order.orderStatus === "Cancelled") {
+    return res.status(400).json({
+      success: false,
+      message: "Cancelled order payment cannot be marked as Paid",
+    });
+  }
+}
+
 order.paymentStatus = paymentStatus;
 
 await order.save();

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -35,7 +34,6 @@ const Profiles = () => {
 
   const fileInputRef = useRef(null);
 
-  const [activeMenu, setActiveMenu] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -49,6 +47,11 @@ const Profiles = () => {
   const [contactMessages, setContactMessages] = useState([]);
   const [contactLoading, setContactLoading] = useState(false);
   const [contactError, setContactError] = useState("");
+
+  // My Orders States
+  const [orders, setOrders] = useState([]);
+  const [orderLoading, setOrderLoading] = useState(false);
+  const [orderError, setOrderError] = useState("");
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -69,11 +72,18 @@ const Profiles = () => {
     { name: "Contact Messages", icon: faEnvelope },
   ];
 
+  const [activeMenu, setActiveMenu] = useState(() => {
+    return sessionStorage.getItem("profileActiveMenu") || "Dashboard";
+  });
+
+  // Save Active Menu
+  useEffect(() => {
+    sessionStorage.setItem("profileActiveMenu", activeMenu);
+  }, [activeMenu]);
   const inputClass =
     "w-full rounded-xl border border-[#e9e1d7] bg-white px-4 py-3.5 text-sm text-[#3d2b1f] outline-none transition placeholder:text-gray-400 focus:border-[#a47743] focus:ring-4 focus:ring-[#a47743]/10 disabled:bg-[#faf9f7] disabled:text-gray-500";
 
-  const labelClass =
-    "mb-2 block text-sm font-semibold text-[#49382c]";
+  const labelClass = "mb-2 block text-sm font-semibold text-[#49382c]";
 
   // Profile Image URL
   const profileImageUrl = (path) => {
@@ -124,9 +134,7 @@ const Profiles = () => {
         }
       } catch (err) {
         if (mounted) {
-          toast.error(
-            err.response?.data?.message || "Failed to load profile."
-          );
+          toast.error(err.response?.data?.message || "Failed to load profile.");
         }
       } finally {
         if (mounted) {
@@ -158,12 +166,9 @@ const Profiles = () => {
         setContactLoading(true);
         setContactError("");
 
-        const response = await axios.get(
-          "/contact/contactmessage",
-          {
-            withCredentials: true,
-          }
-        );
+        const response = await axios.get("/contact/contactmessage", {
+          withCredentials: true,
+        });
 
         if (mounted && response.data.success) {
           setContactMessages(response.data.messages || []);
@@ -171,8 +176,7 @@ const Profiles = () => {
       } catch (err) {
         if (mounted) {
           setContactError(
-            err.response?.data?.message ||
-              "Failed to load contact messages."
+            err.response?.data?.message || "Failed to load contact messages.",
           );
         }
       } finally {
@@ -183,6 +187,44 @@ const Profiles = () => {
     };
 
     fetchContactMessages();
+
+    return () => {
+      mounted = false;
+    };
+  }, [activeMenu]);
+
+  // Fetch My Orders
+  useEffect(() => {
+    if (activeMenu !== "My Orders") return;
+
+    let mounted = true;
+
+    const fetchMyOrders = async () => {
+      try {
+        setOrderLoading(true);
+        setOrderError("");
+
+        const response = await axios.get("/order/my-orders", {
+          withCredentials: true,
+        });
+
+        if (mounted && response.data.success) {
+          setOrders(response.data.orders || []);
+        }
+      } catch (err) {
+        if (mounted) {
+          setOrderError(
+            err.response?.data?.message || "Failed to load your orders.",
+          );
+        }
+      } finally {
+        if (mounted) {
+          setOrderLoading(false);
+        }
+      }
+    };
+
+    fetchMyOrders();
 
     return () => {
       mounted = false;
@@ -205,11 +247,7 @@ const Profiles = () => {
 
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
       toast.error("Only JPG, PNG and WEBP images are allowed.");
@@ -268,18 +306,12 @@ const Profiles = () => {
       const uploadData = new FormData();
       uploadData.append("profileImage", selectedImage);
 
-      const response = await axios.patch(
-        "/auth/upload-image",
-        uploadData,
-        {
-          withCredentials: true,
-        }
-      );
+      const response = await axios.patch("/auth/upload-image", uploadData, {
+        withCredentials: true,
+      });
 
       if (!response.data?.user) {
-        throw new Error(
-          "Updated user data was not returned by server."
-        );
+        throw new Error("Updated user data was not returned by server.");
       }
 
       setUser(response.data.user);
@@ -297,14 +329,11 @@ const Profiles = () => {
       }
 
       toast.success(
-        response.data.message ||
-          "Profile image updated successfully!"
+        response.data.message || "Profile image updated successfully!",
       );
     } catch (err) {
       toast.error(
-        err.response?.data?.message ||
-          err.message ||
-          "Image upload failed."
+        err.response?.data?.message || err.message || "Image upload failed.",
       );
     } finally {
       setImageLoading(false);
@@ -344,7 +373,7 @@ const Profiles = () => {
         },
         {
           withCredentials: true,
-        }
+        },
       );
 
       const updatedUser = response.data.user;
@@ -357,14 +386,12 @@ const Profiles = () => {
       setProfileData(updatedUser);
       setIsEditing(false);
 
-      toast.success(
-        response.data.message || "Profile updated successfully!"
-      );
+      toast.success(response.data.message || "Profile updated successfully!");
     } catch (err) {
       toast.error(
         err.response?.data?.message ||
           err.message ||
-          "Failed to update profile. Please try again."
+          "Failed to update profile. Please try again.",
       );
     } finally {
       setSaving(false);
@@ -387,12 +414,9 @@ const Profiles = () => {
       setContactLoading(true);
       setContactError("");
 
-      const response = await axios.get(
-        "/contact/contactmessage",
-        {
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get("/contact/contactmessage", {
+        withCredentials: true,
+      });
 
       if (response.data.success) {
         setContactMessages(response.data.messages || []);
@@ -400,13 +424,37 @@ const Profiles = () => {
       }
     } catch (err) {
       const errorMessage =
-        err.response?.data?.message ||
-        "Failed to refresh contact messages.";
+        err.response?.data?.message || "Failed to refresh contact messages.";
 
       setContactError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setContactLoading(false);
+    }
+  };
+
+  // Refresh My Orders
+  const handleRefreshOrders = async () => {
+    try {
+      setOrderLoading(true);
+      setOrderError("");
+
+      const response = await axios.get("/order/my-orders", {
+        withCredentials: true,
+      });
+
+      if (response.data.success) {
+        setOrders(response.data.orders || []);
+        toast.success("Orders refreshed successfully!");
+      }
+    } catch (err) {
+      const errorMessage =
+        err.response?.data?.message || "Failed to refresh orders.";
+
+      setOrderError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setOrderLoading(false);
     }
   };
 
@@ -428,12 +476,10 @@ const Profiles = () => {
     );
   }
 
-  const currentImage =
-    imagePreview || profileImageUrl(user?.profileImage);
+  const currentImage = imagePreview || profileImageUrl(user?.profileImage);
 
   return (
     <div className="min-h-screen bg-[#f8f6f2] text-[#3d2b1f]">
-
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -443,7 +489,6 @@ const Profiles = () => {
       )}
 
       <div className="flex min-h-screen">
-
         {/* Sidebar */}
         <aside
           className={`fixed left-0 top-0 z-50 flex h-screen w-[280px] flex-col bg-[#302219] p-6 text-white shadow-2xl transition-transform duration-300 lg:sticky lg:translate-x-0 ${
@@ -494,9 +539,7 @@ const Profiles = () => {
                   : user?.username || "Your Name"}
               </h3>
 
-              <p className="mt-1 text-xs text-[#c9ad91]">
-                Jewellery Member
-              </p>
+              <p className="mt-1 text-xs text-[#c9ad91]">Jewellery Member</p>
             </div>
           </div>
 
@@ -525,10 +568,7 @@ const Profiles = () => {
                     : "text-[#d7c7b8] hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <FontAwesomeIcon
-                  icon={item.icon}
-                  className="w-5"
-                />
+                <FontAwesomeIcon icon={item.icon} className="w-5" />
 
                 {item.name}
               </button>
@@ -552,7 +592,6 @@ const Profiles = () => {
 
         {/* Main Content */}
         <main className="min-w-0 flex-1">
-
           {/* Top Header */}
           <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-4 border-b border-[#eee7de] bg-white/95 px-5 py-5 backdrop-blur sm:px-8 lg:px-10">
             <div className="flex items-center gap-4">
@@ -570,9 +609,7 @@ const Profiles = () => {
                 </p>
 
                 <h1 className="mt-1 text-xl font-bold text-[#30231b] sm:text-2xl">
-                  {activeMenu === "Dashboard"
-                    ? "My Profile"
-                    : activeMenu}
+                  {activeMenu === "Dashboard" ? "My Profile" : activeMenu}
                 </h1>
               </div>
             </div>
@@ -620,10 +657,20 @@ const Profiles = () => {
                 disabled={contactLoading}
                 className="flex items-center gap-2 rounded-xl bg-[#a47743] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#80572f] disabled:opacity-50"
               >
-                <FontAwesomeIcon
-                  icon={faRotateRight}
-                  spin={contactLoading}
-                />
+                <FontAwesomeIcon icon={faRotateRight} spin={contactLoading} />
+                Refresh
+              </button>
+            )}
+
+            {/* My Orders Refresh Button */}
+            {activeMenu === "My Orders" && (
+              <button
+                type="button"
+                onClick={handleRefreshOrders}
+                disabled={orderLoading}
+                className="flex items-center gap-2 rounded-xl bg-[#a47743] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#80572f] disabled:opacity-50"
+              >
+                <FontAwesomeIcon icon={faRotateRight} spin={orderLoading} />
                 Refresh
               </button>
             )}
@@ -631,15 +678,12 @@ const Profiles = () => {
 
           {/* Page Body */}
           <div className="p-5 sm:p-8 lg:p-10">
-
             {/* Dashboard */}
             {activeMenu === "Dashboard" && (
               <form id="profile-form" onSubmit={handleSave}>
-
                 {/* Profile Hero Card */}
                 <section className="relative mb-8 overflow-hidden rounded-3xl border border-[#eee7de] bg-[#fffaf7] p-6 text-[#3d2b1f] shadow-sm sm:p-9">
                   <div className="relative flex flex-col items-center gap-7 sm:flex-row">
-
                     {/* Profile Image */}
                     <div className="relative shrink-0">
                       <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-4 border-[#d9b77e] bg-[#f7f1e8] shadow-xl sm:h-36 sm:w-36">
@@ -710,7 +754,6 @@ const Profiles = () => {
                       {isEditing && (
                         <div className="mt-6">
                           <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
-
                             <button
                               type="button"
                               onClick={() => fileInputRef.current?.click()}
@@ -748,9 +791,7 @@ const Profiles = () => {
                                   icon={faUpload}
                                   className="mr-2"
                                 />
-                                {imageLoading
-                                  ? "Uploading..."
-                                  : "Upload Photo"}
+                                {imageLoading ? "Uploading..." : "Upload Photo"}
                               </button>
                             )}
                           </div>
@@ -939,9 +980,9 @@ const Profiles = () => {
                     </h3>
 
                     <p className="mt-1 text-xs leading-6 text-[#80654a]">
-                      Your personal information is securely stored.
-                      Keep your profile details up to date for a
-                      better shopping experience.
+                      Your personal information is securely stored. Keep your
+                      profile details up to date for a better shopping
+                      experience.
                     </p>
                   </div>
                 </div>
@@ -1068,16 +1109,253 @@ const Profiles = () => {
               </section>
             )}
 
+            {/* My Orders */}
+            {activeMenu === "My Orders" && (
+              <section>
+                {/* Page Heading */}
+                <div className="mb-6 flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-2xl font-bold text-[#3d2b1f]">
+                      My Orders
+                    </h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Your jewellery purchase history
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#eadfce] bg-white px-5 py-2 text-center shadow-sm">
+                    <p className="text-xs font-medium text-gray-500">
+                      Total Orders
+                    </p>
+                    <p className="text-xl font-bold text-[#a47743]">
+                      {orders.length}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Loading */}
+                {orderLoading ? (
+                  <div className="rounded-2xl border border-[#eee7de] bg-white p-8 text-center">
+                    <FontAwesomeIcon
+                      icon={faGem}
+                      spin
+                      className="mb-3 text-3xl text-[#a47743]"
+                    />
+                    <p className="text-base font-semibold text-[#a47743]">
+                      Loading Your Orders...
+                    </p>
+                  </div>
+                ) : orderError ? (
+                  <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+                    <p className="text-base font-semibold text-red-600">
+                      {orderError}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleRefreshOrders}
+                      className="mt-3 rounded-lg bg-[#a47743] px-4 py-2 text-sm font-semibold text-white"
+                    >
+                      Try Again
+                    </button>
+                  </div>
+                ) : orders.length === 0 ? (
+                  <div className="rounded-2xl border border-[#eee7de] bg-white p-10 text-center shadow-sm">
+                    <FontAwesomeIcon
+                      icon={faBox}
+                      className="text-3xl text-[#a47743]"
+                    />
+                    <h3 className="mt-3 text-lg font-bold text-[#3d2b1f]">
+                      No Orders Yet
+                    </h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Your orders will appear here after purchase.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/")}
+                      className="mt-4 rounded-lg bg-[#a47743] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#80572f]"
+                    >
+                      Explore Collection
+                    </button>
+                  </div>
+                ) : (
+                  /* Orders */
+                  <div className="space-y-4">
+                    {orders.map((order) => (
+                      <div
+                        key={order._id}
+                        className="overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-sm transition hover:shadow-md"
+                      >
+                        {/* Order Header */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0ebe4] bg-[#fffaf5] px-4 py-3">
+                          <div>
+                            <p className="text-xs font-semibold tracking-wider text-gray-400">
+                              ORDER ID
+                            </p>
+                            <p className="mt-1 text-sm font-bold text-[#a47743]">
+                              {order.orderId}
+                            </p>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {order.createdAt
+                                ? new Date(order.createdAt).toLocaleDateString(
+                                    "en-IN",
+                                    {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric",
+                                    },
+                                  )
+                                : ""}
+                            </p>
+                          </div>
+
+                          <span
+                            className={`rounded-full px-3 py-1.5 text-xs font-bold ${
+                              order.orderStatus === "Delivered"
+                                ? "bg-green-50 text-green-700"
+                                : order.orderStatus === "Cancelled"
+                                  ? "bg-red-50 text-red-600"
+                                  : order.orderStatus === "Shipped"
+                                    ? "bg-blue-50 text-blue-700"
+                                    : "bg-[#f7f1e8] text-[#a47743]"
+                            }`}
+                          >
+                            {order.orderStatus || "Pending"}
+                          </span>
+                        </div>
+
+                        {/* Product Details */}
+                        <div className="space-y-3 p-4">
+                          {order.items?.map((item, index) => (
+                            <div
+                              key={item._id || index}
+                              className="flex items-center gap-3"
+                            >
+                              <img
+                                src={profileImageUrl(item.thumbnail)}
+                                alt={item.productname}
+                                className="h-16 w-16 shrink-0 rounded-xl border border-[#eee7de] bg-[#faf9f7] object-cover"
+                              />
+
+                              <div className="min-w-0 flex-1">
+                                <h4 className="truncate text-base font-bold text-[#3d2b1f]">
+                                  {item.productname}
+                                </h4>
+                                <p className="mt-1 text-sm text-gray-500">
+                                  ₹
+                                  {Number(item.price || 0).toLocaleString(
+                                    "en-IN",
+                                  )}{" "}
+                                  × {item.quantity}
+                                </p>
+                                <p className="mt-1 text-xs text-gray-400">
+                                  GST: {item.gst || 0}%
+                                </p>
+                              </div>
+
+                              <div className="shrink-0 text-right">
+                                <p className="text-xs text-gray-400">
+                                  Subtotal
+                                </p>
+                                <p className="mt-1 text-base font-bold text-[#a47743]">
+                                  ₹
+                                  {Number(item.subtotal || 0).toLocaleString(
+                                    "en-IN",
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Payment & Delivery */}
+                        <div className="grid grid-cols-1 gap-3 border-t border-[#f0ebe4] px-4 py-3 sm:grid-cols-2">
+                          <div className="rounded-lg bg-[#faf8f4] p-3">
+                            <p className="text-xs font-semibold text-gray-400">
+                              PAYMENT
+                            </p>
+                            <p className="mt-1 text-sm font-semibold capitalize text-[#3d2b1f]">
+                              {order.paymentMethod || "N/A"}
+                            </p>
+                            <p className="mt-1 text-xs text-[#a47743]">
+                              {order.paymentStatus || "Pending"}
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg bg-[#faf8f4] p-3">
+                            <p className="text-xs font-semibold text-gray-400">
+                              DELIVERY ADDRESS
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[#3d2b1f]">
+                              {order.fullname || "N/A"}
+                            </p>
+                            <p className="mt-1 text-xs leading-5 text-gray-500">
+                              {[
+                                order.address,
+                                order.city,
+                                order.state,
+                                order.country,
+                                order.pincode,
+                              ]
+                                .filter(Boolean)
+                                .join(", ")}
+                            </p>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {order.phone || ""}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Order Summary */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eadfce] bg-[#fffaf5] px-4 py-3">
+                          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-500">
+                            <span>
+                              Subtotal: ₹
+                              {Number(order.subtotal || 0).toLocaleString(
+                                "en-IN",
+                              )}
+                            </span>
+                            <span>
+                              GST: ₹
+                              {Number(order.gstAmount || 0).toLocaleString(
+                                "en-IN",
+                              )}
+                            </span>
+                            <span>
+                              Shipping: ₹
+                              {Number(order.shipping || 0).toLocaleString(
+                                "en-IN",
+                              )}
+                            </span>
+                          </div>
+
+                          <div className="text-right">
+                            <p className="text-xs text-gray-500">
+                              Total Amount
+                            </p>
+                            <p className="text-xl font-bold text-[#a47743]">
+                              ₹
+                              {Number(order.total || 0).toLocaleString("en-IN")}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
             {/* Other Pages */}
             {activeMenu !== "Dashboard" &&
-              activeMenu !== "Contact Messages" && (
+              activeMenu !== "Contact Messages" &&
+              activeMenu !== "My Orders" && (
                 <section className="rounded-3xl border border-[#eee7de] bg-white p-8 shadow-sm sm:p-12">
                   <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#f7f1e8] text-2xl text-[#a47743]">
                     <FontAwesomeIcon
                       icon={
-                        menuItems.find(
-                          (item) => item.name === activeMenu
-                        )?.icon || faGem
+                        menuItems.find((item) => item.name === activeMenu)
+                          ?.icon || faGem
                       }
                     />
                   </div>

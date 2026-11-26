@@ -30,7 +30,14 @@ function Product() {
 
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const categories = ["All", "Rings", "Necklaces", "Earrings", "Bracelets"];
+const categories = [
+  "All",
+  "Rings",
+  "Necklaces",
+  "Earrings",
+  "Bracelets",
+  "Pendants",
+];
 
   useEffect(() => {
     const fetchProducts = async () => {

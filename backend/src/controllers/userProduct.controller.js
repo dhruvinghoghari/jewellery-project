@@ -1,13 +1,23 @@
 const addProductModel = require("../models/addproduct");
+const Category = require("../models/category");
 
 // USER: GET ACTIVE PRODUCTS
 const getProducts = async (req, res) => {
   try {
     const search = String(req.query.search ?? "").trim();
 
-       // Only Active products for User Panel
+    // Only Active products for User Panel
     const filter = {
       status: "Active",
+    };
+
+    // Only Active Categories
+    const activeCategories = await Category.find({
+      status: "Active",
+    }).distinct("categoryName");
+
+    filter.category = {
+      $in: activeCategories,
     };
 
     // Search by product name
@@ -18,18 +28,24 @@ const getProducts = async (req, res) => {
       };
     }
 
-    // sselected all,rings,necklaces
-
+    // Selected Category Filter
     const category = String(req.query.category ?? "").trim();
 
     if (category) {
-      filter.category = {
-        $regex: `^${category}$`,
-        $options: "i",
-      };
+      filter.$and = [
+        {
+          category: {
+            $in: activeCategories,
+          },
+        },
+        {
+          category: {
+            $regex: category,
+            $options: "i",
+          },
+        },
+      ];
     }
-
-  
 
     const sortBy = String(req.query.sortBy || "newest");
 
@@ -55,12 +71,7 @@ const getProducts = async (req, res) => {
     const skip = (page - 1) * limit;
 
     const [products, totalProducts] = await Promise.all([
-      addProductModel
-        .find(filter)
-      .sort(sort)
-        .skip(skip)
-        .limit(limit)
-        .lean(),
+      addProductModel.find(filter).sort(sort).skip(skip).limit(limit).lean(),
 
       addProductModel.countDocuments(filter),
     ]);

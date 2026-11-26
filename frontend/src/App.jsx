@@ -33,7 +33,7 @@ import OrderSuccess from "./pages/OrderSuccess";
 import OrderDetails from "./pages/OrderDetails";
 import Chatbot from "./components/Chatbot/Chatbot"
 import MyOrders from "./pages/MyOrders";
-
+import Category from "./admin/Category";
 
 // import Category from "./admin/Category";
 // Public Layout: Navbar + Page + Footer
@@ -105,6 +105,7 @@ function App() {
             <Route path="addproduct" element={<AddProduct />} />
             <Route path="users" element={<Users />} />
             <Route path="orders" element={<Orders />} />
+             <Route path="category" element={<Category />} />
           </Route>
         </Route>
       </Routes>
