@@ -1,9 +1,9 @@
-
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
 import API from "../axios/api";
+import { useCart } from "../context/CartContext";
 
 import CheckoutStepper from "../components/CheckoutStepper";
 import OrderSuccessPopup from "../components/OrderSuccessPopup";
@@ -31,6 +31,7 @@ import {
 const Payments = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { clearCart } = useCart();
 
   // Checkout Data
   const {
@@ -90,13 +91,13 @@ const Payments = () => {
 
     if (id === "card") {
       setPaymentWarning(
-        "Credit / Debit Card payment is currently unavailable. Please select Cash on Delivery."
+        "Credit / Debit Card payment is currently unavailable. Please select Cash on Delivery.",
       );
     }
 
     if (id === "razorpay") {
       setPaymentWarning(
-        "Online Payment is currently unavailable. Please select Cash on Delivery."
+        "Online Payment is currently unavailable. Please select Cash on Delivery.",
       );
     }
   };
@@ -170,12 +171,12 @@ const Payments = () => {
           (item) =>
             !item.product ||
             !Number.isInteger(item.quantity) ||
-            item.quantity < 1
+            item.quantity < 1,
         );
 
         if (invalidProduct) {
           throw new Error(
-            "Product information is missing. Please go back to your cart and try again."
+            "Product information is missing. Please go back to your cart and try again.",
           );
         }
 
@@ -189,7 +190,7 @@ const Payments = () => {
         // Check API Response
         if (!response.data?.success || !response.data?.order) {
           throw new Error(
-            response.data?.message || "Unable to place your order."
+            response.data?.message || "Unable to place your order.",
           );
         }
 
@@ -201,6 +202,12 @@ const Payments = () => {
 
         // Get Backend Total
         const orderTotal = createdOrder.total ?? total;
+        // Clear Cart After Successful Order Creation
+        try {
+          await clearCart();
+        } catch (cartError) {
+          console.error("Cart Clear Error:", cartError);
+        }
 
         // Show Success Popup After Successful Order Creation
         await OrderSuccessPopup({
@@ -216,12 +223,8 @@ const Payments = () => {
             navigate("/my-orders", { replace: true });
           },
         });
-
       } catch (error) {
-        console.error(
-          "Create Order Error:",
-          error.response?.data || error
-        );
+        console.error("Create Order Error:", error.response?.data || error);
 
         Swal.fire({
           icon: "error",
@@ -275,7 +278,6 @@ const Payments = () => {
   return (
     <div className="min-h-screen bg-[#FCF6ED] px-4 py-8 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
-
         {/* CHECKOUT STEPPER */}
         <div className="mb-10">
           <CheckoutStepper currentStep={3} />
@@ -283,13 +285,10 @@ const Payments = () => {
 
         {/* MAIN LAYOUT */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
-
           {/* LEFT CONTENT */}
           <div className="space-y-7 lg:col-span-2">
-
             {/* PAYMENT METHOD CARD */}
             <section className="rounded-3xl border border-[#E9D9C5] bg-white p-5 shadow-sm sm:p-8">
-
               {/* SECTION HEADER */}
               <div className="mb-7 flex items-center gap-4 border-b border-[#F0E7DC] pb-6">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F0E5] text-[#A47743]">
@@ -320,9 +319,7 @@ const Payments = () => {
                       Payment Method Unavailable
                     </p>
 
-                    <p className="mt-1 text-xs leading-6">
-                      {paymentWarning}
-                    </p>
+                    <p className="mt-1 text-xs leading-6">{paymentWarning}</p>
                   </div>
                 </div>
               )}
@@ -344,7 +341,6 @@ const Payments = () => {
                       }`}
                     >
                       <div className="flex items-center gap-4">
-
                         {/* ICON */}
                         <div
                           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition ${
@@ -397,7 +393,6 @@ const Payments = () => {
 
               {/* SELECTED PAYMENT DETAILS */}
               <div className="mt-7 rounded-2xl border border-[#E9D9C5] bg-[#FFFEFC] p-5 sm:p-6">
-
                 {/* COD DETAILS */}
                 {paymentMethod === "cod" && (
                   <div>
@@ -528,7 +523,6 @@ const Payments = () => {
 
             {/* DELIVERY DETAILS */}
             <section className="rounded-3xl border border-[#E9D9C5] bg-white p-5 shadow-sm sm:p-8">
-
               <div className="mb-6 flex items-center justify-between border-b border-[#F0E7DC] pb-5">
                 <div>
                   <h2 className="font-serif text-xl font-bold text-[#3D2B1F] sm:text-2xl">
@@ -546,7 +540,6 @@ const Payments = () => {
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
                 {/* NAME */}
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F8F0E5] text-[#A47743]">
@@ -615,7 +608,6 @@ const Payments = () => {
           {/* RIGHT SIDE - ORDER SUMMARY */}
           <aside className="lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-3xl border border-[#E9D9C5] bg-white shadow-[0_10px_35px_rgba(117,69,45,0.08)]">
-
               {/* SUMMARY HEADER */}
               <div className="bg-[#75452D] p-6 text-white">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#E5C18A]">
@@ -632,12 +624,11 @@ const Payments = () => {
               </div>
 
               <div className="p-5 sm:p-6">
-
                 {/* PRODUCT LIST */}
                 <div className="max-h-[320px] space-y-4 overflow-y-auto">
                   {items.map((item, index) => {
                     const price = Number(
-                      item.price || item.product?.price || 0
+                      item.price || item.product?.price || 0,
                     );
 
                     const quantity = Number(item.quantity || 1);
@@ -688,7 +679,6 @@ const Payments = () => {
 
                 {/* PRICE DETAILS */}
                 <div className="mt-6 space-y-4 border-t border-[#F0E7DC] pt-5">
-
                   <div className="flex justify-between text-sm text-gray-500">
                     <span>Subtotal</span>
 
@@ -737,7 +727,7 @@ const Payments = () => {
                   <p className="mt-2 text-sm font-semibold text-[#75452D]">
                     {
                       paymentOptions.find(
-                        (option) => option.id === paymentMethod
+                        (option) => option.id === paymentMethod,
                       )?.title
                     }
 

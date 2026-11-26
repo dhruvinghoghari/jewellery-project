@@ -6,8 +6,18 @@ function AuthRoute({ type, roles = [] }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <h1>Loading...</h1>;
-  }
+  return (
+    <div className="min-h-screen bg-[#F5F7FB] flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
+
+        <p className="text-gray-500 font-medium mt-5">
+          Loading...
+        </p>
+      </div>
+    </div>
+  );
+}
 
   // =========================
   // GUEST
@@ -21,7 +31,7 @@ function AuthRoute({ type, roles = [] }) {
         return <Navigate to="/admindashboard" replace />;
       }
 
-      return <Navigate to="/userdashboard" replace />;
+      return <Navigate to="/" replace />;
     }
 
     return <Outlet />;
@@ -48,7 +58,7 @@ function AuthRoute({ type, roles = [] }) {
       }
 
       if (user.role === "user") {
-        return <Navigate to="/userdashboard" replace />;
+        return <Navigate to="/" replace />;
       }
     }
 

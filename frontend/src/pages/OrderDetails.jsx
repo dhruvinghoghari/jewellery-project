@@ -104,18 +104,21 @@ const OrderDetails = () => {
     }
   };
 
-  // Loading
-  if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F5F2] px-4">
-        <span className="h-11 w-11 animate-spin rounded-full border-[3px] border-[#E8DCCB] border-t-[#A88241]" />
+  
+ // Loading
+if (loading) {
+  return (
+    <div className="min-h-[65vh] flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
 
-        <p className="mt-4 text-center text-sm font-medium text-[#6E5D4F]">
+        <p className="text-gray-500 font-medium mt-5">
           Loading order details...
         </p>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   // Not Found
   if (!order) {

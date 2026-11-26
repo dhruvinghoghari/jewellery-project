@@ -395,11 +395,9 @@ function AddProduct() {
     }
   };
 
-
   const totalProduct = totalProducts;
   const filteredProduct = products;
 
- 
   return (
     <div className="min-h-screen rounded-2xl border border-slate-200 bg-[#F5F7FB] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
@@ -957,11 +955,16 @@ function AddProduct() {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td
-                      colSpan="8"
-                      className="px-5 py-12 text-center text-sm text-slate-500"
-                    >
-                      Loading products...
+                    <td colSpan="8" className="px-5 py-12">
+                      <div className="flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-[#142F55]"></div>
+
+                          <p className="mt-4 text-sm font-medium text-gray-500">
+                            Loading products...
+                          </p>
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 ) : filteredProduct.length === 0 ? (

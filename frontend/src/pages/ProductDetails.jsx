@@ -74,18 +74,24 @@ function ProductDetails() {
     setAddingToCart(true);
 
     try {
-      await addToCart(product);
+      await addToCart(product, quantity);
     } finally {
       setAddingToCart(false);
     }
   };
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center px-4">
-        <p>Loading product details...</p>
+  return (
+    <div className="min-h-screen bg-[#F5F7FB] flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
+
+        <p className="text-gray-500 font-medium mt-5">
+          Loading product details...
+        </p>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   if (error || !product) {
     return (

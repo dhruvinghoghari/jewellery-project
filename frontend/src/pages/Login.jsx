@@ -68,7 +68,7 @@ function Login() {
             navigate(
               response?.user?.role === "admin"
                 ? "/admindashboard"
-                : "/userdashboard"
+                : "/"
             );
           },
         });

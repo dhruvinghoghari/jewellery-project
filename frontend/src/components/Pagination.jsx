@@ -1,3 +1,4 @@
+
 function Pagination({
   totalpages,
   currentPage,
@@ -14,11 +15,11 @@ function Pagination({
         <button
           key={i}
           onClick={() => setCurrentPage(i)}
-          className={`${
+          className={`min-w-9 sm:min-w-10 ${
             i === currentPage
-              ? "bg-slate-900 text-white border-[#0f172a] shadow-md shadow-slate-300 font-semibold cursor-pointer"
+              ? "bg-slate-900 text-white border-[#0f172a] shadow-md shadow-slate-300 font-semibold"
               : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 hover:text-[#0f172a]"
-          } px-3 sm:px-4 py-2 border text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 cursor-pointer`}
+          } px-3 sm:px-4 py-2 border text-xs sm:text-sm font-medium rounded-lg transition-all duration-200`}
         >
           {i}
         </button>,
@@ -42,9 +43,9 @@ function Pagination({
         <button
           key={totalpages}
           onClick={() => setCurrentPage(totalpages)}
-          className={`${
+          className={`min-w-9 sm:min-w-10 ${
             currentPage === totalpages
-              ? "bg-slate-800 text-white border-[#0f172a] shadow-md shadow-slate-300 font-semibold"
+              ? "bg-slate-900 text-white border-[#0f172a] shadow-md shadow-slate-300 font-semibold"
               : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100 hover:text-[#0f172a]"
           } px-3 sm:px-4 py-2 border text-xs sm:text-sm font-medium rounded-lg transition-all duration-200`}
         >
@@ -57,12 +58,13 @@ function Pagination({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 my-6 justify-center px-2 sm:px-4">
-      {/* Rows Per Page Dropdown */}
-      <div className="flex items-center gap-2">
+    <div className="my-6 flex w-full flex-col items-center gap-4 px-2 sm:px-4">
+
+      {/* Rows Per Page */}
+      <div className="flex w-full flex-wrap items-center justify-center gap-2 sm:w-auto">
         <label
           htmlFor="rowsPerPage"
-          className="text-sm font-medium text-slate-600"
+          className="text-xs font-medium text-slate-600 sm:text-sm"
         >
           Rows per page:
         </label>
@@ -74,7 +76,7 @@ function Pagination({
             setRowPerPage(Number(e.target.value));
             setCurrentPage(1);
           }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-blue-500 sm:text-sm"
         >
           {[10, 20, 30, 50, 70, 100].map((limit) => (
             <option key={limit} value={limit}>
@@ -83,28 +85,37 @@ function Pagination({
           ))}
         </select>
       </div>
-      {/* Prev Button */}
-      <button
-        onClick={() => setCurrentPage((prev) => (prev > 1 ? prev - 1 : 1))}
-        disabled={currentPage === 1 || totalpages === 0}
-        className="px-2 sm:px-4 py-2 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 hover:text-[#0f172a] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-700 shadow-sm whitespace-nowrap"
-      >
-        ← Prev
-      </button>
 
-      {/* Page Numbers */}
-      {renderBtn()}
+      {/* Pagination Controls */}
+      <div className="flex w-full flex-wrap items-center justify-center gap-1.5 sm:gap-2">
 
-      {/* Next Button */}
-      <button
-        onClick={() =>
-          setCurrentPage((prev) => (prev < totalpages ? prev + 1 : totalpages))
-        }
-        disabled={currentPage === totalpages || totalpages === 0}
-        className="px-2 sm:px-4 py-2 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 hover:text-[#0f172a] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-slate-700 shadow-sm whitespace-nowrap"
-      >
-        Next →
-      </button>
+        {/* Prev Button */}
+        <button
+          onClick={() =>
+            setCurrentPage((prev) => (prev > 1 ? prev - 1 : 1))
+          }
+          disabled={currentPage === 1 || totalpages === 0}
+          className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-medium text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-100 hover:text-[#0f172a] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-700 sm:px-4 sm:text-sm"
+        >
+          ← Prev
+        </button>
+
+        {/* Page Numbers */}
+        {renderBtn()}
+
+        {/* Next Button */}
+        <button
+          onClick={() =>
+            setCurrentPage((prev) =>
+              prev < totalpages ? prev + 1 : totalpages
+            )
+          }
+          disabled={currentPage === totalpages || totalpages === 0}
+          className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs font-medium text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-100 hover:text-[#0f172a] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-slate-700 sm:px-4 sm:text-sm"
+        >
+          Next →
+        </button>
+      </div>
     </div>
   );
 }

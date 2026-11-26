@@ -78,7 +78,16 @@ exports.getCart = async (req, res) => {
 exports.addToCart = async (req, res) => {
   try {
     const userId = getUserId(req);
-    const { productId } = req.body;
+    const { productId, quantity = 1 } = req.body;
+
+    const addQuantity = Number(quantity);
+
+    if (!Number.isInteger(addQuantity) || addQuantity < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Quantity must be at least 1",
+      });
+    }
 
     if (!userId) {
       return res.status(401).json({
@@ -124,23 +133,32 @@ exports.addToCart = async (req, res) => {
     );
 
     if (existingItem) {
-      if (existingItem.quantity >= product.stock) {
+      const totalQuantity = existingItem.quantity + addQuantity;
+
+      if (totalQuantity > product.stock) {
         return res.status(400).json({
           success: false,
-          message: "Maximum available stock reached",
+          message: `Only ${product.stock} items are available`,
         });
       }
 
-      existingItem.quantity += 1;
+      existingItem.quantity = totalQuantity;
       existingItem.productname = product.productname;
       existingItem.price = product.price;
       existingItem.stock = product.stock;
     } else {
+      if (addQuantity > product.stock) {
+        return res.status(400).json({
+          success: false,
+          message: `Only ${product.stock} items are available`,
+        });
+      }
+
       cart.items.push({
         product: product._id,
         productname: product.productname,
         price: product.price,
-        quantity: 1,
+        quantity: addQuantity,
         stock: product.stock,
       });
     }

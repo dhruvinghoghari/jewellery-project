@@ -1,3 +1,4 @@
+
 import Box from "@mui/material/Box";
 import Stepper from "@mui/material/Stepper";
 import Step from "@mui/material/Step";
@@ -6,6 +7,7 @@ import StepConnector, {
   stepConnectorClasses,
 } from "@mui/material/StepConnector";
 import { styled } from "@mui/material/styles";
+
 import {
   faShoppingCart,
   faTruckFast,
@@ -13,37 +15,32 @@ import {
   faBagShopping,
   faCheck,
 } from "@fortawesome/free-solid-svg-icons";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-// ---------- Connector (no gap, touches icons) ----------
-// Icon size: 52px (mobile) / 64px (sm+)  => offset = half of icon size
+// ---------- Connector ----------
 const GoldConnector = styled(StepConnector)(({ theme }) => ({
   [`&.${stepConnectorClasses.alternativeLabel}`]: {
-    top: 25, // (52 / 2) - (line height / 2)
+    top: 26,
     left: "calc(-50% + 26px)",
     right: "calc(50% + 26px)",
 
     [theme.breakpoints.up("sm")]: {
-      top: 31, // (64 / 2) - (line height / 2)
-      left: "calc(-50% + 32px)",
-      right: "calc(50% + 32px)",
+      top: 34,
+      left: "calc(-50% + 34px)",
+      right: "calc(50% + 34px)",
     },
   },
 
   [`& .${stepConnectorClasses.line}`]: {
-    height: 2,
-    border: 0,
-    borderRadius: 0,
-    backgroundColor: "#E8D9C5",
-    transition: "background-color 0.3s ease",
-  },
-
-  [`&.${stepConnectorClasses.active} .${stepConnectorClasses.line}`]: {
-    backgroundColor: "#16A34A",
+    borderColor: "#E5E7EB",
+    borderTopWidth: 7,
+    borderRadius: 10,
+    transition: "all 0.4s ease",
   },
 
   [`&.${stepConnectorClasses.completed} .${stepConnectorClasses.line}`]: {
-    backgroundColor: "#16A34A",
+    borderColor: "#A7E5C1",
   },
 }));
 
@@ -53,137 +50,164 @@ const CustomStepIcon = ({ active, completed, icon }) => {
     1: faShoppingCart,
     2: faTruckFast,
     3: faCreditCard,
-    4: faBagShopping, // Order Placed
+    4: faBagShopping,
   };
-
-  const isLast = Number(icon) === 4;
 
   let styles = {
-    border: "1.5px solid #E0D2BC",
+    border: "3px solid #E5E7EB",
     backgroundColor: "#FFFFFF",
-    color: "#A47743",
-    boxShadow: "none",
+    color: "#64748B",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
   };
 
+  // Completed Circle
   if (completed) {
     styles = {
-      border: "1.5px solid #16A34A",
-      backgroundColor: "#DCFCE7", // light green round bg
-      color: "#16A34A",
-      boxShadow: "none",
-    };
-  } else if (active && isLast) {
-    // Order placed = final success state
-    styles = {
-      border: "1.5px solid #16A34A",
-      backgroundColor: "#16A34A",
-      color: "#FFFFFF",
-      boxShadow: "0 0 0 5px rgba(22, 163, 74, 0.15)",
-    };
-  } else if (active) {
-    styles = {
-      border: "1.5px solid #75452D",
-      backgroundColor: "#75452D",
-      color: "#FFFFFF",
-      boxShadow: "0 0 0 5px rgba(117, 69, 45, 0.12)",
+      border: "3px solid #A7E5C1",
+      backgroundColor: "#E8F8EE",
+      color: "#23834B",
+      boxShadow: "0 3px 8px rgba(34,197,94,0.10)",
     };
   }
 
-  const showCheck = completed || (active && isLast);
+  // Active Circle
+  else if (active) {
+    styles = {
+      border: "3px solid #06B6D4",
+      backgroundColor: "#06B6D4",
+      color: "#FFFFFF",
+      boxShadow: "0 4px 12px rgba(6,182,212,0.20)",
+      outline: "4px solid #CFFAFE",
+    };
+  }
 
   return (
-    <div
-      style={styles}
-      className="
-        relative z-[1]
-        box-border
-        flex items-center justify-center
-        rounded-full
-        h-[52px] w-[52px]
-        sm:h-[64px] sm:w-[64px]
-        text-[17px] sm:text-[19px]
-        transition-all duration-300 ease-in-out
-      "
+    <Box
+      sx={{
+        ...styles,
+        width: { xs: 52, sm: 68 },
+        height: { xs: 52, sm: 68 },
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: "50%",
+        position: "relative",
+        zIndex: 2,
+        fontSize: { xs: 17, sm: 20 },
+        transition: "all 0.3s ease",
+        boxSizing: "border-box",
+      }}
     >
-      <FontAwesomeIcon icon={showCheck ? faCheck : icons[icon]} />
-    </div>
+      <FontAwesomeIcon
+        icon={completed ? faCheck : icons[icon]}
+        style={{ fontSize: "20px" }}
+      />
+    </Box>
   );
 };
 
 // ---------- Label Styles ----------
 const labelStyles = {
   "& .MuiStepLabel-label": {
-    marginTop: "12px",
+    marginTop: { xs: "10px", sm: "14px" },
     fontSize: { xs: "11px", sm: "13px" },
-    fontWeight: 500,
+    fontWeight: 600,
     letterSpacing: "0.2px",
-    color: "#A89A88",
-    transition: "all 0.25s ease",
+    color: "#64748B",
+    transition: "all 0.3s ease",
     whiteSpace: "nowrap",
   },
+
   "& .MuiStepLabel-label.Mui-active": {
-    color: "#75452D",
-    fontWeight: 600,
+    color: "#0891B2",
+    fontWeight: 700,
   },
+
   "& .MuiStepLabel-label.Mui-completed": {
-    color: "#16A34A",
-    fontWeight: 600,
+    color: "#23834B",
+    fontWeight: 700,
   },
 };
 
 // ---------- Main Component ----------
 function CheckoutStepper({ currentStep = 1 }) {
-  const activeStep = Math.min(Math.max(Number(currentStep) - 1, 0), 3);
+  const activeStep = Math.min(
+    Math.max(Number(currentStep) - 1, 0),
+    3
+  );
 
   return (
     <Box
       sx={{
         width: "100%",
-        backgroundColor: "#F7F5F2",
-        border: "1px solid #E5E0D8",
-        borderRadius: "20px",
+        backgroundColor: "#F4FEFE",
+        border: "1px solid #BDEFF2",
+        borderRadius: "16px",
         padding: {
-          xs: "20px 8px",
-          sm: "26px 20px",
-          md: "30px 28px",
+          xs: "24px 8px",
+          sm: "30px 20px",
+          md: "36px 28px",
         },
-        boxShadow: "0 2px 12px rgba(0,0,0,0.04)",
+        boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
+        overflowX: "auto",
       }}
     >
-      <Stepper
-        alternativeLabel
-        activeStep={activeStep}
-        connector={<GoldConnector />}
+      <Box
         sx={{
-          "& .MuiStep-root": {
-            px: { xs: 0.5, sm: 1 },
-          },
+          minWidth: { xs: 400, sm: 0 },
         }}
       >
-        <Step>
-          <StepLabel slots={{ stepIcon: CustomStepIcon }} sx={labelStyles}>
-            Cart
-          </StepLabel>
-        </Step>
+        <Stepper
+          alternativeLabel
+          activeStep={activeStep}
+          connector={<GoldConnector />}
+          sx={{
+            "& .MuiStep-root": {
+              px: { xs: 0.5, sm: 1 },
+            },
 
-        <Step>
-          <StepLabel slots={{ stepIcon: CustomStepIcon }} sx={labelStyles}>
-            Checkout
-          </StepLabel>
-        </Step>
+            "& .MuiStepLabel-iconContainer": {
+              paddingRight: 0,
+            },
+          }}
+        >
+          <Step>
+            <StepLabel
+              slots={{ stepIcon: CustomStepIcon }}
+              sx={labelStyles}
+            >
+              Cart
+            </StepLabel>
+          </Step>
 
-        <Step>
-          <StepLabel slots={{ stepIcon: CustomStepIcon }} sx={labelStyles}>
-            Payment
-          </StepLabel>
-        </Step>
+          <Step>
+            <StepLabel
+              slots={{ stepIcon: CustomStepIcon }}
+              sx={labelStyles}
+            >
+              Checkout
+            </StepLabel>
+          </Step>
 
-        <Step>
-          <StepLabel slots={{ stepIcon: CustomStepIcon }} sx={labelStyles}>
-            Order Placed
-          </StepLabel>
-        </Step>
-      </Stepper>
+          <Step>
+            <StepLabel
+              slots={{ stepIcon: CustomStepIcon }}
+              sx={labelStyles}
+            >
+              Payment
+            </StepLabel>
+          </Step>
+
+          <Step>
+            <StepLabel
+              slots={{ stepIcon: CustomStepIcon }}
+              sx={labelStyles}
+            >
+              Order Placed
+            </StepLabel>
+          </Step>
+        </Stepper>
+      </Box>
     </Box>
   );
 }

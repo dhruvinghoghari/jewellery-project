@@ -173,6 +173,26 @@ function Navbar() {
               Contact
             </Link>
 
+            {/* Mobile Cart, Wishlist and Profile */}
+            <Link to="/cart" onClick={closeMenu} className={linkClass}>
+              <FontAwesomeIcon icon={faCartShopping} className="mr-2" />
+              Cart ({cartCount})
+            </Link>
+
+            <Link to="/wishlist" onClick={closeMenu} className={linkClass}>
+              <FontAwesomeIcon icon={faHeart} className="mr-2" />
+              Wishlist
+            </Link>
+
+            <Link
+              to={user ? "/profiles" : "/login"}
+              onClick={closeMenu}
+              className={linkClass}
+            >
+              <FontAwesomeIcon icon={faUser} className="mr-2" />
+              Profile
+            </Link>
+
             {!user ? (
               <>
                 <Link to="/login" onClick={closeMenu} className={authLinkClass}>

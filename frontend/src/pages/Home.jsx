@@ -87,16 +87,13 @@ function Home() {
 
             <div className="mt-10 flex flex-wrap justify-center gap-4 md:justify-start">
               <a
-                href="/shop"
+                href="/product"
                 className="rounded-lg bg-[#A88241] px-7 py-3 font-bold text-white transition hover:bg-[#87652F]"
               >
                 Shop Collection
               </a>
 
-              <a
-                href="/collections"
-                className="rounded-lg border-2 border-white px-7 py-3 font-bold text-white transition hover:bg-white hover:text-[#654332]"
-              >
+              <a className="rounded-lg border-2 border-white px-7 py-3 font-bold text-white transition hover:bg-white hover:text-[#654332]">
                 Explore More
               </a>
             </div>
@@ -129,8 +126,8 @@ function Home() {
 
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             {/* 1. Rings */}
-            <a
-              href={`/shop?category=${encodeURIComponent("Rings")}`}
+            <Link
+              to="/product?category=Rings"
               className="group rounded-xl border border-[#E9DCCB] bg-white p-3 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C9AD88] hover:shadow-lg sm:p-4"
             >
               <div className="relative aspect-square overflow-hidden rounded-full bg-[#F7EFE3] p-2">
@@ -150,11 +147,11 @@ function Home() {
               <p className="mt-1 text-[9px] uppercase tracking-widest text-[#A39384]">
                 Explore →
               </p>
-            </a>
+            </Link>
 
             {/* 2. Necklaces */}
-            <a
-              href={`/shop?category=${encodeURIComponent("Necklaces")}`}
+            <Link
+              to="/product?category=Necklaces"
               className="group rounded-xl border border-[#E9DCCB] bg-white p-3 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C9AD88] hover:shadow-lg sm:p-4"
             >
               <div className="relative aspect-square overflow-hidden rounded-full bg-[#F7EFE3] p-2">
@@ -174,11 +171,11 @@ function Home() {
               <p className="mt-1 text-[9px] uppercase tracking-widest text-[#A39384]">
                 Explore →
               </p>
-            </a>
+            </Link>
 
             {/* 3. Earrings */}
-            <a
-              href={`/shop?category=${encodeURIComponent("Earrings")}`}
+            <Link
+              to="/product?category=Earrings"
               className="group rounded-xl border border-[#E9DCCB] bg-white p-3 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C9AD88] hover:shadow-lg sm:p-4"
             >
               <div className="relative aspect-square overflow-hidden rounded-full bg-[#F7EFE3] p-2">
@@ -198,11 +195,11 @@ function Home() {
               <p className="mt-1 text-[9px] uppercase tracking-widest text-[#A39384]">
                 Explore →
               </p>
-            </a>
+            </Link>
 
             {/* 4. Bracelets */}
-            <a
-              href={`/shop?category=${encodeURIComponent("Bracelets")}`}
+            <Link
+              to="/product?category=Bracelets"
               className="group rounded-xl border border-[#E9DCCB] bg-white p-3 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C9AD88] hover:shadow-lg sm:p-4"
             >
               <div className="relative aspect-square overflow-hidden rounded-full bg-[#F7EFE3] p-2">
@@ -222,11 +219,11 @@ function Home() {
               <p className="mt-1 text-[9px] uppercase tracking-widest text-[#A39384]">
                 Explore →
               </p>
-            </a>
+            </Link>
 
             {/* 5. Men's Jewellery */}
-            <a
-              href={`/shop?category=${encodeURIComponent("Men's Jewellery")}`}
+            <Link
+              to="/product?category=Pendants"
               className="group rounded-xl border border-[#E9DCCB] bg-white p-3 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C9AD88] hover:shadow-lg sm:p-4"
             >
               <div className="relative aspect-square overflow-hidden rounded-full bg-[#F7EFE3] p-2">
@@ -246,7 +243,7 @@ function Home() {
               <p className="mt-1 text-[9px] uppercase tracking-widest text-[#A39384]">
                 Explore →
               </p>
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -274,11 +271,17 @@ function Home() {
             </div>
           </div>
 
-          {loading && (
-            <p className="py-10 text-center text-[#806B58]">
-              Loading products...
-            </p>
-          )}
+        {loading && (
+  <div className="flex items-center justify-center py-10">
+    <div className="text-center">
+      <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
+
+      <p className="text-gray-500 font-medium mt-5">
+        Loading products...
+      </p>
+    </div>
+  </div>
+)}
 
           {error && <p className="py-10 text-center text-red-600">{error}</p>}
 

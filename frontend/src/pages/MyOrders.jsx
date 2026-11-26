@@ -157,18 +157,21 @@ const MyOrders = () => {
     return true;
   });
 
-  // Loading State
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FCF6ED] flex flex-col items-center justify-center">
-        <span className="h-12 w-12 animate-spin rounded-full border-[3px] border-[#E8DCCB] border-t-[#A88241]"></span>
+  
+ // Loading State
+if (loading) {
+  return (
+    <div className="min-h-[65vh] flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
 
-        <p className="mt-4 text-sm font-medium tracking-wide text-[#3D2B1F]">
+        <p className="text-gray-500 font-medium mt-5">
           Fetching your Jewelora orders...
         </p>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   return (
     <div className="min-h-screen bg-[#FCF6ED] px-4 sm:px-6 lg:px-8 py-10 sm:py-14">

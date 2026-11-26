@@ -3,7 +3,7 @@ import axios from "../axios/api.js";
 import useDebounce from "../hooks/useDebounce";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Pagination from "../components/Pagination";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/ProductCard";
 import {
   faHeart,
@@ -28,16 +28,26 @@ function Product() {
   // Total Products
   const [totalProducts, setTotalProducts] = useState(0);
 
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  // hoem ma category click kare tyare
+  const [searchParams] = useSearchParams();
+  const categoryFromURL = searchParams.get("category");
 
-const categories = [
-  "All",
-  "Rings",
-  "Necklaces",
-  "Earrings",
-  "Bracelets",
-  "Pendants",
-];
+  const [selectedCategory, setSelectedCategory] = useState(
+    categoryFromURL || "All",
+  );
+  useEffect(() => {
+    setSelectedCategory(categoryFromURL || "All");
+    setCurrentPage(1);
+  }, [categoryFromURL]);
+
+  const categories = [
+    "All",
+    "Rings",
+    "Necklaces",
+    "Earrings",
+    "Bracelets",
+    "Pendants",
+  ];
 
   useEffect(() => {
     const fetchProducts = async () => {

@@ -181,16 +181,20 @@ const Orders = () => {
     }
   };
 
-  // Loading Screen
-  if (loading) {
-    return (
-      <div className="flex min-h-[300px] items-center justify-center">
-        <p className="text-lg font-semibold text-[#0D2340]">
+// Loading Screen
+if (loading) {
+  return (
+    <div className="flex min-h-[65vh] items-center justify-center">
+      <div className="text-center">
+        <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-gray-200 border-t-[#142F55]"></div>
+
+        <p className="mt-5 font-medium text-gray-500">
           Loading Orders...
         </p>
       </div>
-    );
-  }
+    </div>
+  );
+}
 
   // Error Screen
   if (error) {

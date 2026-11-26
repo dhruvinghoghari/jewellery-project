@@ -36,23 +36,19 @@ function Cart() {
 
   const formatPrice = (price) => Number(price || 0).toLocaleString("en-IN");
 
-  if (!cartReady) {
-    return (
-      <>
-        <CheckoutStepper currentStep={1} />
+ if (!cartReady) {
+  return (
+    <div className="min-h-[65vh] flex items-center justify-center bg-[#FCF6ED]">
+      <div className="text-center">
+        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
 
-        <div className="flex min-h-[60vh] items-center justify-center bg-[#FCF6ED]">
-          <div className="text-center">
-            <div className="mx-auto mb-5 h-11 w-11 animate-spin rounded-full border-[3px] border-[#E9D9C5] border-t-[#75452D]" />
-
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#75452D]">
-              Preparing your shopping bag...
-            </p>
-          </div>
-        </div>
-      </>
-    );
-  }
+        <p className="text-gray-500 font-medium mt-5">
+          Preparing your shopping bag...
+        </p>
+      </div>
+    </div>
+  );
+}
 
   if (!user) {
     return (

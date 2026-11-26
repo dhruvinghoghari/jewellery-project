@@ -81,11 +81,18 @@ function Wishlist() {
         </p>
 
         {/* LOADING */}
-        {loading && (
-          <p className="py-16 text-center text-[#806B58]">
-            Loading wishlist...
-          </p>
-        )}
+       {/* LOADING */}
+{loading && (
+  <div className="flex min-h-[50vh] items-center justify-center">
+    <div className="text-center">
+      <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
+
+      <p className="text-gray-500 font-medium mt-5">
+        Loading wishlist...
+      </p>
+    </div>
+  </div>
+)}
 
         {/* ERROR */}
         {!loading && error && (
