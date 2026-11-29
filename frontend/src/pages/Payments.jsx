@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import AOS from "aos";
+import "aos/dist/aos.css";  
 
 import API from "../axios/api";
 import { useCart } from "../context/CartContext";
@@ -279,7 +281,7 @@ const Payments = () => {
     <div className="min-h-screen bg-[#FCF6ED] px-4 py-8 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
         {/* CHECKOUT STEPPER */}
-        <div className="mb-10">
+        <div  className="mb-10">
           <CheckoutStepper currentStep={3} />
         </div>
 
@@ -288,7 +290,7 @@ const Payments = () => {
           {/* LEFT CONTENT */}
           <div className="space-y-7 lg:col-span-2">
             {/* PAYMENT METHOD CARD */}
-            <section className="rounded-3xl border border-[#E9D9C5] bg-white p-5 shadow-sm sm:p-8">
+            <section   data-aos="fade-right" className="rounded-3xl border border-[#E9D9C5] bg-white p-5 shadow-sm sm:p-8">
               {/* SECTION HEADER */}
               <div className="mb-7 flex items-center gap-4 border-b border-[#F0E7DC] pb-6">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F0E5] text-[#A47743]">
@@ -522,7 +524,7 @@ const Payments = () => {
             </section>
 
             {/* DELIVERY DETAILS */}
-            <section className="rounded-3xl border border-[#E9D9C5] bg-white p-5 shadow-sm sm:p-8">
+            <section  data-aos="fade-right" className="rounded-3xl border border-[#E9D9C5] bg-white p-5 shadow-sm sm:p-8">
               <div className="mb-6 flex items-center justify-between border-b border-[#F0E7DC] pb-5">
                 <div>
                   <h2 className="font-serif text-xl font-bold text-[#3D2B1F] sm:text-2xl">
@@ -606,7 +608,7 @@ const Payments = () => {
           </div>
 
           {/* RIGHT SIDE - ORDER SUMMARY */}
-          <aside className="lg:sticky lg:top-24">
+          <aside  className="lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-3xl border border-[#E9D9C5] bg-white shadow-[0_10px_35px_rgba(117,69,45,0.08)]">
               {/* SUMMARY HEADER */}
               <div className="bg-[#75452D] p-6 text-white">

@@ -1,7 +1,8 @@
-
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import CheckoutStepper from "../components/CheckoutStepper";
 import { useCart } from "../context/CartContext";
@@ -28,12 +29,13 @@ import {
 
 const Checkout = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { cartItems = [] } = useCart();
   const { user } = useAuth();
 
   // Form Data
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => ({
     fullname: "",
     email: "",
     phone: "",
@@ -42,25 +44,26 @@ const Checkout = () => {
     state: "",
     country: "India",
     pincode: "",
-  });
+    ...location.state?.customer,
+  }));
 
   // Errors
   const [errors, setErrors] = useState({});
 
-  // Auto Fill Registered User Details
+  // Auto Fill Profile Details
   useEffect(() => {
     if (user) {
       setFormData((prev) => ({
         ...prev,
-        fullname: user.username || "",
+        fullname: `${user.firstName || ""} ${user.lastName || ""}`.trim(),
         email: user.email || "",
+        phone: user.phone || "",
       }));
     }
   }, [user]);
 
   // Image Base URL
-  const imageBaseUrl =
-    import.meta.env.VITE_API_URL?.split("/api")[0] || "";
+  const imageBaseUrl = import.meta.env.VITE_API_URL?.split("/api")[0] || "";
 
   // Format Price
   const formatPrice = (amount) =>
@@ -107,21 +110,6 @@ const Checkout = () => {
     }));
   };
 
-  // Handle Mobile Number
-  const handlePhoneChange = (e) => {
-    const value = e.target.value.replace(/\D/g, "").slice(0, 10);
-
-    setFormData((prev) => ({
-      ...prev,
-      phone: value,
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      phone: "",
-    }));
-  };
-
   // Handle PIN Code
   const handlePincodeChange = (e) => {
     const value = e.target.value.replace(/\D/g, "").slice(0, 6);
@@ -144,18 +132,14 @@ const Checkout = () => {
     // Full Name
     if (!formData.fullname.trim()) {
       newErrors.fullname = "Please enter your full name.";
-    } else if (
-      !/^[a-zA-Z\s.'-]{2,50}$/.test(formData.fullname.trim())
-    ) {
+    } else if (!/^[a-zA-Z\s.'-]{2,50}$/.test(formData.fullname.trim())) {
       newErrors.fullname = "Please enter a valid full name.";
     }
 
     // Email
     if (!formData.email.trim()) {
       newErrors.email = "Please enter your email address.";
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())
-    ) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address.";
     }
 
@@ -163,16 +147,14 @@ const Checkout = () => {
     if (!formData.phone.trim()) {
       newErrors.phone = "Please enter your mobile number.";
     } else if (!/^[0-9]{10}$/.test(formData.phone)) {
-      newErrors.phone =
-        "Mobile number must contain exactly 10 digits.";
+      newErrors.phone = "Mobile number must contain exactly 10 digits.";
     }
 
     // Address
     if (!formData.address.trim()) {
       newErrors.address = "Please enter your complete address.";
     } else if (formData.address.trim().length < 5) {
-      newErrors.address =
-        "Address must contain at least 5 characters.";
+      newErrors.address = "Address must contain at least 5 characters.";
     }
 
     // City
@@ -224,9 +206,7 @@ const Checkout = () => {
   // Error Message
   const ErrorMessage = ({ field }) =>
     errors[field] ? (
-      <p className="mt-1.5 text-xs font-medium text-red-500">
-        {errors[field]}
-      </p>
+      <p className="mt-1.5 text-xs font-medium text-red-500">{errors[field]}</p>
     ) : null;
 
   // Submit Checkout
@@ -235,9 +215,7 @@ const Checkout = () => {
 
     // Empty Cart
     if (!cartItems.length) {
-      toast.warning(
-        "Your cart is empty. Please add products first."
-      );
+      toast.warning("Your cart is empty. Please add products first.");
       return;
     }
 
@@ -266,7 +244,6 @@ const Checkout = () => {
   return (
     <div className="min-h-screen bg-[#FCF8F2]">
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-
         {/* CHECKOUT STEPPER */}
         <div className="mb-9">
           <CheckoutStepper currentStep={2} />
@@ -274,13 +251,11 @@ const Checkout = () => {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
-
             {/* LEFT CONTENT */}
             <div className="space-y-6 lg:col-span-2">
-
               {/* CUSTOMER INFORMATION */}
-              <section className="rounded-2xl border border-[#EDE1D2] bg-white p-5 shadow-sm sm:p-7">
-
+              <section data-aos="fade-right"
+ className="rounded-2xl border border-[#EDE1D2] bg-white p-5 shadow-sm sm:p-7">
                 <div className="mb-7 flex items-center gap-4 border-b border-[#F0E7DC] pb-5">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F0E5] text-[#A47743]">
                     <FontAwesomeIcon icon={faUser} className="text-lg" />
@@ -298,7 +273,6 @@ const Checkout = () => {
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
                   {/* FULL NAME */}
                   <div>
                     <label className="mb-2 block text-sm font-semibold text-[#493527]">
@@ -314,13 +288,10 @@ const Checkout = () => {
                         type="text"
                         name="fullname"
                         value={formData.fullname}
-                        onChange={handleChange}
                         placeholder="Enter your full name"
                         readOnly={!!user}
                         className={`${inputClass("fullname")} ${
-                          user
-                            ? "cursor-not-allowed bg-[#F8F3EC]"
-                            : ""
+                          user ? "cursor-not-allowed bg-[#F8F3EC]" : ""
                         }`}
                       />
                     </div>
@@ -343,13 +314,10 @@ const Checkout = () => {
                         type="email"
                         name="email"
                         value={formData.email}
-                        onChange={handleChange}
                         placeholder="example@gmail.com"
                         readOnly={!!user}
                         className={`${inputClass("email")} ${
-                          user
-                            ? "cursor-not-allowed bg-[#F8F3EC]"
-                            : ""
+                          user ? "cursor-not-allowed bg-[#F8F3EC]" : ""
                         }`}
                       />
                     </div>
@@ -372,29 +340,27 @@ const Checkout = () => {
                         type="tel"
                         name="phone"
                         value={formData.phone}
-                        onChange={handlePhoneChange}
+                        readOnly={!!user}
                         placeholder="Enter 10 digit mobile number"
                         maxLength={10}
                         inputMode="numeric"
-                        className={inputClass("phone")}
+                        className={`${inputClass("phone")} ${
+                          user ? "cursor-not-allowed bg-[#F8F3EC]" : ""
+                        }`}
                       />
                     </div>
 
                     <ErrorMessage field="phone" />
                   </div>
-
                 </div>
               </section>
 
               {/* SHIPPING ADDRESS */}
-              <section className="rounded-2xl border border-[#EDE1D2] bg-white p-5 shadow-sm sm:p-7">
-
+              <section data-aos="fade-right"
+  data-aos-delay="150" className="rounded-2xl border border-[#EDE1D2] bg-white p-5 shadow-sm sm:p-7">
                 <div className="mb-7 flex items-center gap-4 border-b border-[#F0E7DC] pb-5">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F8F0E5] text-[#A47743]">
-                    <FontAwesomeIcon
-                      icon={faTruckFast}
-                      className="text-lg"
-                    />
+                    <FontAwesomeIcon icon={faTruckFast} className="text-lg" />
                   </div>
 
                   <div>
@@ -409,7 +375,6 @@ const Checkout = () => {
                 </div>
 
                 <div className="space-y-5">
-
                   {/* COMPLETE ADDRESS */}
                   <div>
                     <label className="mb-2 block text-sm font-semibold text-[#493527]">
@@ -435,7 +400,6 @@ const Checkout = () => {
                   </div>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-
                     {/* CITY */}
                     <div>
                       <label className="mb-2 block text-sm font-semibold text-[#493527]">
@@ -533,7 +497,6 @@ const Checkout = () => {
 
                       <ErrorMessage field="pincode" />
                     </div>
-
                   </div>
                 </div>
               </section>
@@ -542,7 +505,6 @@ const Checkout = () => {
             {/* RIGHT SIDE ORDER SUMMARY */}
             <aside className="lg:sticky lg:top-24">
               <div className="overflow-hidden rounded-2xl border border-[#EDE1D2] bg-white shadow-sm">
-
                 {/* SUMMARY HEADER */}
                 <div className="bg-[#75452D] p-6 text-white">
                   <div className="flex items-center gap-3">
@@ -551,9 +513,7 @@ const Checkout = () => {
                     </div>
 
                     <div>
-                      <h2 className="text-lg font-bold">
-                        Order Summary
-                      </h2>
+                      <h2 className="text-lg font-bold">Order Summary</h2>
 
                       <p className="mt-1 text-xs text-white/70">
                         {cartItems.length} Items in your cart
@@ -563,23 +523,19 @@ const Checkout = () => {
                 </div>
 
                 <div className="p-5 sm:p-6">
-
                   {/* PRODUCTS */}
                   <div className="max-h-[360px] space-y-4 overflow-y-auto">
                     {cartItems.length > 0 ? (
                       cartItems.map((item) => {
                         const price = Number(
-                          item.price || item.product?.price || 0
+                          item.price || item.product?.price || 0,
                         );
 
                         const quantity = Number(item.quantity || 1);
 
-                        const gst = Number(
-                          item.gst ?? item.product?.gst ?? 0
-                        );
+                        const gst = Number(item.gst ?? item.product?.gst ?? 0);
 
-                        const image =
-                          item.thumbnail || item.product?.thumbnail;
+                        const image = item.thumbnail || item.product?.thumbnail;
 
                         const imageUrl = image
                           ? `${imageBaseUrl}${image}`
@@ -587,7 +543,7 @@ const Checkout = () => {
 
                         return (
                           <div
-                            key={item._id || item.product?._id}
+                            key={item._id || item.product?._id} data-aos="fade-up"
                             className="flex gap-3 border-b border-[#F0E7DC] pb-4"
                           >
                             <img
@@ -605,8 +561,7 @@ const Checkout = () => {
 
                             <div className="min-w-0 flex-1">
                               <h3 className="line-clamp-2 text-sm font-bold text-[#493527]">
-                                {item.productname ||
-                                  item.product?.productname}
+                                {item.productname || item.product?.productname}
                               </h3>
 
                               <p className="mt-1 text-xs text-[#9A8774]">
@@ -647,7 +602,6 @@ const Checkout = () => {
 
                   {/* PRICE BREAKDOWN */}
                   <div className="mt-6 space-y-4 border-t border-[#F0E7DC] pt-5">
-
                     {/* SUBTOTAL */}
                     <div className="flex justify-between text-sm text-[#927D69]">
                       <span>Subtotal</span>
@@ -671,9 +625,7 @@ const Checkout = () => {
                       <span>Shipping Fee</span>
 
                       <span className="font-semibold text-green-700">
-                        {shipping === 0
-                          ? "FREE"
-                          : `₹${formatPrice(shipping)}`}
+                        {shipping === 0 ? "FREE" : `₹${formatPrice(shipping)}`}
                       </span>
                     </div>
 
@@ -681,8 +633,8 @@ const Checkout = () => {
                     {subtotal > 0 && subtotal < 999 && (
                       <div className="rounded-xl bg-[#FCF6ED] p-3">
                         <p className="text-xs leading-5 text-[#A47743]">
-                          Add ₹{formatPrice(999 - subtotal)} more to
-                          unlock free shipping!
+                          Add ₹{formatPrice(999 - subtotal)} more to unlock free
+                          shipping!
                         </p>
                       </div>
                     )}
@@ -736,35 +688,24 @@ const Checkout = () => {
 
                     <div className="mt-4 flex items-center justify-center gap-5 text-[10px] text-[#A99580]">
                       <span>
-                        <FontAwesomeIcon
-                          icon={faLock}
-                          className="mr-1"
-                        />
+                        <FontAwesomeIcon icon={faLock} className="mr-1" />
                         Secure
                       </span>
 
                       <span>
-                        <FontAwesomeIcon
-                          icon={faTruckFast}
-                          className="mr-1"
-                        />
+                        <FontAwesomeIcon icon={faTruckFast} className="mr-1" />
                         Delivery
                       </span>
 
                       <span>
-                        <FontAwesomeIcon
-                          icon={faGem}
-                          className="mr-1"
-                        />
+                        <FontAwesomeIcon icon={faGem} className="mr-1" />
                         Premium
                       </span>
                     </div>
                   </div>
-
                 </div>
               </div>
             </aside>
-
           </div>
         </form>
       </main>

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import API from "../axios/api";
 import Swal from "sweetalert2";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -161,7 +163,7 @@ const MyOrders = () => {
  // Loading State
 if (loading) {
   return (
-    <div className="min-h-[65vh] flex items-center justify-center">
+    <div  data-aos="fade-in" className="min-h-[65vh] flex items-center justify-center">
       <div className="text-center">
         <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
 
@@ -178,7 +180,7 @@ if (loading) {
       <div className="max-w-6xl mx-auto">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DCCB] pb-6 mb-8">
+        <div  data-aos="fade-down" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DCCB] pb-6 mb-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A88241]">
               Account Dashboard
@@ -207,7 +209,7 @@ if (loading) {
 
         {/* Filter Tabs */}
         {orders.length > 0 && (
-          <div className="mb-7 flex flex-wrap items-center gap-2">
+          <div data-aos="fade-up" className="mb-7 flex flex-wrap items-center gap-2">
             {["All", "Active", "Delivered", "Cancelled"].map((tab) => (
               <button
                 key={tab}
@@ -304,11 +306,12 @@ if (loading) {
 
               return (
                 <div
-                  key={order._id}
+                  key={order._id}     data-aos="fade-up"
+  data-aos-delay={(filteredOrders.indexOf(order) % 4) * 100}
                   className="overflow-hidden rounded-2xl border border-[#E8DCCB] bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4B98C] hover:shadow-lg"
                 >
                   {/* Card Top Meta Bar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F2E9DC] bg-[#FAF5EC] px-5 py-4 sm:px-6">
+                  <div data-aos="fade-down" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F2E9DC] bg-[#FAF5EC] px-5 py-4 sm:px-6">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
 
                       {/* Order ID */}
@@ -388,7 +391,7 @@ if (loading) {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-5 py-6 sm:px-6">
 
                     {/* Product Information */}
-                    <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+                    <div data-aos="fade-right" className="flex min-w-0 items-center gap-4 sm:gap-5">
                       {imagePath ? (
                         <img
                           src={imagePath}
@@ -446,7 +449,7 @@ if (loading) {
                     </div>
 
                     {/* Actions */}
-                    <div className="flex flex-col sm:flex-row md:flex-col items-center justify-end gap-3 border-t md:border-t-0 border-[#F2E9DC] pt-4 md:pt-0 shrink-0">
+                    <div  data-aos="fade-left" className="flex flex-col sm:flex-row md:flex-col items-center justify-end gap-3 border-t md:border-t-0 border-[#F2E9DC] pt-4 md:pt-0 shrink-0">
 
                       {/* View Details */}
                       <Link

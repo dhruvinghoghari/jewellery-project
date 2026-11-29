@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import AOS from "aos";
+import "aos/dist/aos.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowRight,
@@ -96,7 +98,7 @@ export default function Contact() {
         <div className="mx-auto grid max-w-7xl items-stretch gap-0 overflow-hidden rounded-3xl border border-[#E9DCCB] shadow-[0_15px_45px_rgba(61,43,31,0.12)] lg:grid-cols-2">
           {/* LEFT SIDE: JEWELLERY IMAGE */}
 
-          <div className="group relative min-h-[380px] overflow-hidden sm:min-h-[480px] lg:min-h-[650px]">
+          <div   data-aos="fade-right" className="group relative min-h-[380px] overflow-hidden sm:min-h-[480px] lg:min-h-[650px]">
             <img
               src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1200&q=90"
               alt="Luxury gold jewellery collection"
@@ -139,23 +141,26 @@ export default function Contact() {
 
           {/* RIGHT SIDE: CONTACT FORM */}
 
-          <div className="flex flex-col justify-center border-0 bg-white p-5 shadow-none sm:p-8 lg:p-10">
+          <div data-aos="fade-left" className="flex flex-col justify-center border-0 bg-white p-5 shadow-none sm:p-8 lg:p-10">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#9A7046]">
+              <p data-aos="fade-up" className="text-xs font-semibold uppercase tracking-[0.25em] text-[#9A7046]">
                 Contact Jewelora
               </p>
 
-              <h2 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
+              <h2 data-aos="fade-up"
+data-aos-delay="100" className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
                 How Can We Help?
               </h2>
 
-              <p className="mt-3 max-w-lg text-sm leading-6 text-[#806D5D]">
+              <p  data-aos="fade-up"
+data-aos-delay="200" className="mt-3 max-w-lg text-sm leading-6 text-[#806D5D]">
                 Send us your questions about jewellery, orders, shipping, or
                 anything else. We'd love to hear from you.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <form onSubmit={handleSubmit} data-aos="fade-up"
+  data-aos-delay="250" className="mt-8 space-y-5">
               {/* SUCCESS / ERROR MESSAGE */}
 
               {status.message && (

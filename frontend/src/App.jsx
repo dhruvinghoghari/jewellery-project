@@ -1,5 +1,9 @@
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 
+import AOS from "aos";
+import "aos/dist/aos.css";
+
+
 import Home from "./pages/Home";
 import Product from "./pages/Product";
 import UserDashboard from "./pages/UserDashboard";
@@ -34,6 +38,7 @@ import OrderDetails from "./pages/OrderDetails";
 import Chatbot from "./components/Chatbot/Chatbot"
 import MyOrders from "./pages/MyOrders";
 import Category from "./admin/Category";
+import { useEffect } from "react";
 
 // import Category from "./admin/Category";
 // Public Layout: Navbar + Page + Footer
@@ -50,6 +55,14 @@ function PublicLayout() {
 }
 
 function App() {
+
+    useEffect(() => {
+    AOS.init({
+      duration: 800,
+      once: true,
+      offset: 100,
+    });
+  }, []);
   return (
     <BrowserRouter>
       <Routes>

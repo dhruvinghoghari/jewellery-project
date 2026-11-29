@@ -16,6 +16,8 @@ import {
 import { toast } from "react-toastify";
 import Pagination from "../components/Pagination";
 import useDebounce from "../hooks/useDebounce";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -181,20 +183,18 @@ const Orders = () => {
     }
   };
 
-// Loading Screen
-if (loading) {
-  return (
-    <div className="flex min-h-[65vh] items-center justify-center">
-      <div className="text-center">
-        <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-gray-200 border-t-[#142F55]"></div>
+  // Loading Screen
+  if (loading) {
+    return (
+      <div className="flex min-h-[65vh] items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-gray-200 border-t-[#142F55]"></div>
 
-        <p className="mt-5 font-medium text-gray-500">
-          Loading Orders...
-        </p>
+          <p className="mt-5 font-medium text-gray-500">Loading Orders...</p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   // Error Screen
   if (error) {
@@ -215,7 +215,7 @@ if (loading) {
   return (
     <div className="min-h-screen w-full rounded-2xl bg-[#F4F7FB] px-3 py-5 shadow-sm sm:px-5 sm:py-6 lg:px-6">
       {/* Page Heading */}
-      <div className="mb-6 sm:mb-8">
+      <div data-aos="fade-down" className="mb-6 sm:mb-8">
         <h1 className="text-2xl font-bold tracking-tight text-[#0D2340] sm:text-3xl">
           Order Management
         </h1>
@@ -226,9 +226,10 @@ if (loading) {
       </div>
 
       {/* Order Summary Cards */}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:mb-7 sm:grid-cols-2 xl:grid-cols-4">
+      <div  data-aos="fade-up" className="mb-6 grid grid-cols-1 gap-4 sm:mb-7 sm:grid-cols-2 xl:grid-cols-4">
         {/* All Orders */}
-        <div className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
+        <div data-aos="zoom-in"
+data-aos-delay="0" className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-[#64748B]">All Orders</p>
@@ -245,7 +246,8 @@ if (loading) {
         </div>
 
         {/* Pending Orders */}
-        <div className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
+        <div  data-aos="zoom-in"
+data-aos-delay="100" className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-[#64748B]">
@@ -264,7 +266,8 @@ if (loading) {
         </div>
 
         {/* Delivered Orders */}
-        <div className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
+        <div data-aos="zoom-in"
+data-aos-delay="200" className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-[#64748B]">
@@ -283,7 +286,8 @@ if (loading) {
         </div>
 
         {/* Cancelled Orders */}
-        <div className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
+        <div data-aos="zoom-in"
+data-aos-delay="300" className="group relative overflow-hidden rounded-xl border border-[#E1E8F0] bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-[#64748B]">
@@ -417,6 +421,7 @@ if (loading) {
                 orders.map((order) => (
                   <tr
                     key={order._id}
+                     data-aos="fade-up"
                     className="transition duration-200 hover:bg-[#F8FAFC]"
                   >
                     {/* Image */}
@@ -472,7 +477,10 @@ if (loading) {
                     <td className="px-3 py-4">
                       <select
                         value={order.orderStatus}
-                        disabled={order.orderStatus === "Cancelled"}
+                        disabled={
+                          order.orderStatus === "Cancelled" ||
+                          order.orderStatus === "Delivered"
+                        }
                         onChange={(e) =>
                           handleStatusUpdate(order._id, e.target.value)
                         }
@@ -491,7 +499,11 @@ if (loading) {
                         <option value="Processing">Processing</option>
                         <option value="Shipped">Shipped</option>
                         <option value="Delivered">Delivered</option>
-                        <option value="Cancelled">Cancelled</option>
+
+                        {/* Delivered Order Ma Cancel Option Nahi Aave */}
+                        {order.orderStatus !== "Delivered" && (
+                          <option value="Cancelled">Cancelled</option>
+                        )}
                       </select>
                     </td>
 
@@ -499,20 +511,21 @@ if (loading) {
                     <td className="px-4 py-4">
                       <select
                         value={order.paymentStatus || "Pending"}
+                        disabled={order.paymentStatus === "Paid"}
                         onChange={(e) =>
                           handlePaymentStatusUpdate(order._id, e.target.value)
                         }
-                        className={`cursor-pointer rounded-lg border px-3 py-2.5 text-sm font-semibold outline-none transition focus:ring-2 ${
+                        className={`cursor-pointer rounded-lg border px-3 py-2.5 text-sm font-semibold outline-none transition focus:ring-2 disabled:cursor-not-allowed disabled:opacity-70 ${
                           order.paymentStatus === "Paid"
-                            ? "border-green-200 bg-green-50 text-green-700 focus:border-green-400 focus:ring-green-100"
-                            : order.paymentStatus === "Failed"
-                              ? "border-red-200 bg-red-50 text-red-600 focus:border-red-400 focus:ring-red-100"
-                              : "border-orange-200 bg-orange-50 text-orange-600 focus:border-orange-400 focus:ring-orange-100"
+                            ? "border-green-200 bg-green-50 text-green-700"
+                            : "border-orange-200 bg-orange-50 text-orange-600"
                         }`}
                       >
-                        <option value="Pending">Pending</option>
+                        {order.paymentStatus !== "Paid" && (
+                          <option value="Pending">Pending</option>
+                        )}
+
                         <option value="Paid">Paid</option>
-                        <option value="Failed">Failed</option>
                       </select>
                     </td>
 
