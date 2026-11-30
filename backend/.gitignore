@@ -30,3 +30,6 @@ Thumbs.db
 
 # Ignore uploaded images
 image/
+
+# Ignore uploaded profile images
+profiles/
