@@ -13,6 +13,7 @@ const wishlistRoutes = require("./routes/wishlist.routes")
 const orderRoutes= require ("./routes/order.rouets")
 const categoryRoutes = require("./routes/category.rouets");
 const dashboardRoutes = require("./routes/dashboard.routes");
+const publicApiMiddleware = require("./middleware/publicApi.middleware");
 
 const app = express();
 
@@ -42,7 +43,7 @@ app.use("/api/category", categoryRoutes);
 app.use("/api/admin/dashboard", dashboardRoutes);
 
 // User Panel: public product routes
-app.use("/api/public", userProductRoutes);
+app.use("/api/public", publicApiMiddleware, userProductRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/wishlist", wishlistRoutes);
