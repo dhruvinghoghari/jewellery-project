@@ -6,7 +6,7 @@ import "aos/dist/aos.css";
 
 import Home from "./pages/Home";
 import Product from "./pages/Product";
-import UserDashboard from "./pages/UserDashboard";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
@@ -33,9 +33,9 @@ import Wishlist from "./components/Wishlist";
 import Profiles from "./pages/Profiles";
 import Checkout from "./pages/Checkout";
 import Payments from "./pages/Payments"
-import OrderSuccess from "./pages/OrderSuccess";
+
 import OrderDetails from "./pages/OrderDetails";
-import Chatbot from "./components/Chatbot/Chatbot"
+
 import MyOrders from "./pages/MyOrders";
 import Category from "./admin/Category";
 import { useEffect } from "react";
@@ -49,7 +49,7 @@ function PublicLayout() {
       <Outlet />
       <Footer />
 
-         <Chatbot />
+        
     </>
   );
 }
@@ -78,7 +78,7 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/payments" element={<Payments />} />
-          <Route path="/order-success" element={<OrderSuccess />} />
+         
           <Route path="/my-orders/:orderId" element={<OrderDetails />} />
             <Route path="/my-orders" element={<MyOrders />} />
           
@@ -104,17 +104,14 @@ function App() {
             <Route path="/register" element={<Register />} />
           </Route>
 
-          {/* User Route */}
-          <Route element={<AuthRoute type="protected" roles={["user"]} />}>
-            <Route path="/userdashboard" element={<UserDashboard />} />
-          </Route>
+          
         </Route>
 
         {/* ADMIN LAYOUT */}
         <Route element={<AuthRoute type="protected" roles={["admin"]} />}>
           <Route path="/admindashboard" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
-            {/* <Route path="category" element={<Category />} /> */}
+       
             <Route path="addproduct" element={<AddProduct />} />
             <Route path="users" element={<Users />} />
             <Route path="orders" element={<Orders />} />
