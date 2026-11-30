@@ -19,11 +19,71 @@ import {
   faRotate,
 } from "@fortawesome/free-solid-svg-icons";
 
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
+
 function AdminDashboard() {
   const navigate = useNavigate();
 
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [monthlyRevenue, setMonthlyRevenue] = useState([]);
+  const [orderStatusData, setOrderStatusData] = useState([]);
+
+  // MONTH NAMES
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const revenueChartData = monthNames.map((month, index) => {
+    const found = monthlyRevenue.find((item) => item._id === index + 1);
+
+    return {
+      month,
+      revenue: found ? found.totalRevenue : 0,
+    };
+  });
+
+  const orderStatusChartData = [
+    { name: "Delivered", color: "#6B9B91" },
+    { name: "Processing", color: "#A88241" },
+    { name: "Pending", color: "#D6A45D" },
+    { name: "Confirmed", color: "#142F55" },
+    { name: "Shipped", color: "#7295B8" },
+    { name: "Cancelled", color: "#C77B65" },
+  ].map((status) => {
+    const found = orderStatusData.find((item) => item._id === status.name);
+
+    return {
+      ...status,
+      value: found ? found.totalOrders : 0,
+    };
+  });
+
+  const totalStatusOrders = orderStatusChartData.reduce(
+    (total, item) => total + item.value,
+    0,
+  );
 
   // FETCH DASHBOARD STATISTICS
   const fetchDashboardStats = async () => {
@@ -47,6 +107,33 @@ function AdminDashboard() {
     fetchDashboardStats();
   }, []);
 
+  useEffect(() => {
+    const fetchMonthlyRevenue = async () => {
+      try {
+        const res = await API.get("/admin/dashboard/monthly-revenue");
+
+        setMonthlyRevenue(res.data.revenue);
+      } catch (error) {
+        console.error("Monthly Revenue Error:", error);
+      }
+    };
+
+    fetchMonthlyRevenue();
+  }, []);
+
+  useEffect(() => {
+    const fetchOrderStatus = async () => {
+      try {
+        const res = await API.get("/admin/dashboard/order-status");
+
+        setOrderStatusData(res.data.orderStatus || []);
+      } catch (error) {
+        console.error("Order Status Error:", error);
+      }
+    };
+
+    fetchOrderStatus();
+  }, []);
   return (
     <div className="min-h-screen bg-[#F5F7FB] p-4 sm:p-6 lg:p-8">
       {/* PAGE HEADER */}
@@ -341,6 +428,212 @@ function AdminDashboard() {
                     className="text-xs group-hover:translate-x-1 transition-transform"
                   />
                 </button>
+              </div>
+            </div>
+          </div>
+
+          {/* DASHBOARD CHARTS GRID */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+            {/* PREMIUM REVENUE OVERVIEW */}
+            <div
+              data-aos="fade-up"
+              className="min-w-0 overflow-hidden rounded-[24px] border border-[#E8DCCB] bg-white shadow-[0_8px_30px_rgba(20,47,85,0.06)]"
+            >
+              {/* HEADER */}
+              <div className="flex flex-col gap-4 border-b border-[#F0ECE5] p-6">
+                <div>
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#F8F4EC] px-3 py-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#A88241]"></span>
+                    <span className="text-[10px] font-bold uppercase tracking-[2px] text-[#A88241]">
+                      Jewelora Analytics
+                    </span>
+                  </div>
+
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#142F55]">
+                    Revenue Overview
+                  </h2>
+
+                  <p className="mt-1.5 text-sm text-gray-500">
+                    Monthly revenue performance
+                  </p>
+                </div>
+              </div>
+
+              {/* REVENUE AREA CHART */}
+              <div className="p-4 sm:p-6">
+                <div className="h-[300px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={revenueChartData}
+                      margin={{ top: 15, right: 10, left: -15, bottom: 5 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="revenueGradient"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stopColor="#A88241"
+                            stopOpacity={0.3}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor="#A88241"
+                            stopOpacity={0.01}
+                          />
+                        </linearGradient>
+                      </defs>
+
+                      <CartesianGrid
+                        stroke="#F0F1F4"
+                        strokeDasharray="4 5"
+                        vertical={false}
+                      />
+
+                      <XAxis
+                        dataKey="month"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: "#64748B", fontSize: 11 }}
+                        dy={10}
+                      />
+
+                      <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: "#64748B", fontSize: 10 }}
+                        tickFormatter={(value) => `₹${value}`}
+                        width={65}
+                      />
+
+                      <Tooltip
+                        formatter={(value) => [
+                          `₹${Number(value).toLocaleString("en-IN")}`,
+                          "Revenue",
+                        ]}
+                        contentStyle={{
+                          borderRadius: "14px",
+                          border: "1px solid #E8DCCB",
+                          boxShadow: "0 8px 25px rgba(20,47,85,0.10)",
+                          padding: "10px 14px",
+                        }}
+                      />
+
+                      <Area
+                        type="monotone"
+                        dataKey="revenue"
+                        stroke="#142F55"
+                        strokeWidth={3}
+                        fill="url(#revenueGradient)"
+                        activeDot={{
+                          r: 6,
+                          fill: "#A88241",
+                          stroke: "#FFFFFF",
+                          strokeWidth: 3,
+                        }}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+
+            {/* PREMIUM MONTHLY ORDERS */}
+            <div
+              data-aos="fade-up"
+              data-aos-delay="100"
+              className="min-w-0 overflow-hidden rounded-[24px] border border-[#E8DCCB] bg-white shadow-[0_8px_30px_rgba(20,47,85,0.06)]"
+            >
+              {/* HEADER */}
+              <div className="flex flex-col gap-4 border-b border-[#F0ECE5] p-6">
+                <div>
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#F8F4EC] px-3 py-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#A88241]"></span>
+                    <span className="text-[10px] font-bold uppercase tracking-[2px] text-[#A88241]">
+                      Jewelora Analytics
+                    </span>
+                  </div>
+
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#142F55]">
+                    Orders Overview
+                  </h2>
+
+                  <p className="mt-1.5 text-sm text-gray-500">
+                    Order breakdown by status
+                  </p>
+                </div>
+              </div>
+
+              {/* ORDERS DONUT CHART */}
+              <div className="p-4 sm:p-6">
+                <div className="relative h-[260px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={orderStatusChartData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={75}
+                        outerRadius={105}
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {orderStatusChartData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+
+                      <Tooltip
+                        formatter={(value, name) => [`${value} Orders`, name]}
+                        contentStyle={{
+                          borderRadius: "14px",
+                          border: "1px solid #E8DCCB",
+                          boxShadow: "0 8px 25px rgba(20,47,85,0.10)",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-xs font-semibold text-gray-400">
+                      Total Orders
+                    </span>
+
+                    <span className="mt-1 text-3xl font-extrabold text-[#142F55]">
+                      {totalStatusOrders.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                </div>
+
+                {/* ORDER STATUS LEGEND */}
+                <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {orderStatusChartData.map((item) => (
+                    <div
+                      key={item.name}
+                      className="flex items-center gap-2 rounded-xl border border-[#F0ECE5] bg-[#FAF8F4] px-3 py-3"
+                    >
+                      <span
+                        className="h-3 w-3 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                      ></span>
+
+                      <span className="min-w-0 truncate text-xs font-medium text-gray-600">
+                        {item.name}
+                      </span>
+
+                      <span className="ml-auto text-sm font-bold text-[#142F55]">
+                        {item.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
