@@ -35,12 +35,12 @@ async function Register(req, res) {
     },
   );
 
-  res.cookie("token", token, {
-    httpOnly: true,
-    secure: false,
-    sameSite: "lax",
-    maxAge: 24 * 60 * 60 * 1000
-  });
+res.cookie("token", token, {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+  maxAge: 24 * 60 * 60 * 1000,
+});
   res.status(200).json({
     message: "user loggin successfully",
     user: {
@@ -92,8 +92,8 @@ async function Login(req, res) {
 
   res.cookie("token", token, {
     httpOnly: true,
-    secure: false,
-    sameSite: "lax",
+    secure: true,
+    sameSite: "none",
     maxAge: 24 * 60 * 60 * 1000
   });
   res.status(200).json({
@@ -115,8 +115,8 @@ await authModel.findByIdAndUpdate(req.user.id, {
 
   res.clearCookie("token", {
     httpOnly: true,
-    secure: false,
-    sameSite: "lax",
+    secure: true,
+    sameSite: "none",
   });
 
   res.status(200).json({
