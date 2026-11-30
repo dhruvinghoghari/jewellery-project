@@ -1,4 +1,12 @@
+
 const Category = require("../models/category");
+
+// NORMALIZE CATEGORY NAME
+const normalizeCategoryName = (name) => {
+  return name
+    .replace(/\s+/g, "")
+    .toLowerCase();
+};
 
 // ADD CATEGORY
 const addCategory = async (req, res) => {
@@ -21,10 +29,20 @@ const addCategory = async (req, res) => {
       });
     }
 
+    // Format Category Name
+    const formattedName = categoryName
+      .trim()
+      .replace(/\s+/g, " ");
+
+    const normalizedName = normalizeCategoryName(formattedName);
+
     // Duplicate Category Check
-    const existingCategory = await Category.findOne({
-      categoryName: categoryName.trim(),
-    });
+    const allCategories = await Category.find({}, "categoryName");
+
+    const existingCategory = allCategories.find(
+      (item) =>
+        normalizeCategoryName(item.categoryName) === normalizedName
+    );
 
     if (existingCategory) {
       return res.status(400).json({
@@ -35,7 +53,7 @@ const addCategory = async (req, res) => {
 
     // Create Category
     const newCategory = await Category.create({
-      categoryName: categoryName.trim(),
+      categoryName: formattedName,
       status: status || "Active",
     });
 
@@ -54,16 +72,16 @@ const addCategory = async (req, res) => {
   }
 };
 
-// GET ALL CATEGORIES
+// GET ALL CATEGORIES WITH SEARCH AND PAGINATION
 const getAllCategories = async (req, res) => {
   try {
     const { search } = req.query;
 
+    // SEARCH FILTER
     let query = {};
 
-    // SEARCH FILTER
     if (search && search.trim()) {
-      const searchValue = search.trim();
+      const searchValue = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
       query.categoryName = {
         $regex: searchValue,
@@ -71,15 +89,59 @@ const getAllCategories = async (req, res) => {
       };
     }
 
+    // PAGINATION
+    let page = Number(req.query.page ?? 1);
+    let limit = Number(req.query.limit ?? 10);
+
+    // PAGE VALIDATION
+    if (!Number.isSafeInteger(page) || page < 1) {
+      page = 1;
+    }
+
+    // ALLOWED LIMITS
+    const allowedLimits = [10, 20, 30, 50, 70, 100];
+
+    if (!allowedLimits.includes(limit)) {
+      limit = 10;
+    }
+
+    // TOTAL CATEGORIES
+    const totalCategories = await Category.countDocuments(query);
+
+    // TOTAL PAGES
+    const totalPages = Math.ceil(totalCategories / limit);
+
+    // PAGE CLAMP
+    page = Math.min(page, Math.max(1, totalPages));
+
+    // SKIP
+    const skip = (page - 1) * limit;
+
     // FETCH CATEGORIES
-    const categories = await Category.find(query).sort({
-      createdAt: -1,
-    });
+    const categories = await Category.find(query)
+      .sort({
+        createdAt: -1,
+        _id: 1,
+      })
+      .skip(skip)
+      .limit(limit)
+      .lean();
 
     return res.status(200).json({
       success: true,
       message: "Categories fetched successfully",
       categories,
+      filters: {
+        search: search || "",
+      },
+      pagination: {
+        currentPage: page,
+        limit,
+        totalCategories,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
     });
   } catch (error) {
     console.log("Get All Categories Error:", error);
@@ -123,11 +185,23 @@ const updateCategory = async (req, res) => {
       });
     }
 
-    // Duplicate Category Check
-    const existingCategory = await Category.findOne({
-      categoryName: categoryName.trim(),
-      _id: { $ne: id },
-    });
+    // Format Category Name
+    const formattedName = categoryName
+      .trim()
+      .replace(/\s+/g, " ");
+
+    const normalizedName = normalizeCategoryName(formattedName);
+
+    // Duplicate Category Check (Exclude Current Category)
+    const allCategories = await Category.find(
+      { _id: { $ne: id } },
+      "categoryName"
+    );
+
+    const existingCategory = allCategories.find(
+      (item) =>
+        normalizeCategoryName(item.categoryName) === normalizedName
+    );
 
     if (existingCategory) {
       return res.status(400).json({
@@ -137,7 +211,7 @@ const updateCategory = async (req, res) => {
     }
 
     // Update Category
-    category.categoryName = categoryName.trim();
+    category.categoryName = formattedName;
 
     if (status) {
       category.status = status;

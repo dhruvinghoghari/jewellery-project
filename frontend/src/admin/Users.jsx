@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import Pagination from "../components/Pagination";
+import AOS from "aos";
+import "aos/dist/aos.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass,
@@ -80,7 +82,7 @@ function Users() {
   return (
     <div className="min-h-screen w-full bg-slate-50 p-3 font-sans sm:p-5 lg:p-6">
       {/* Main Card */}
-      <div className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div   data-aos="fade-up" className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
         {/* Heading */}
         <div className="px-5 py-6 md:px-7">
@@ -95,7 +97,8 @@ function Users() {
         <div className="border-t border-slate-200" />
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:p-6 xl:grid-cols-3">
+        <div  data-aos="zoom-in"
+  data-aos-delay="0" className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:p-6 xl:grid-cols-3">
 
           {/* Total Users */}
           <div className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-500/5">
@@ -271,6 +274,7 @@ function Users() {
                   currentUsers.map((user) => (
                     <tr
                       key={user._id}
+                       data-aos="fade-up"
                       className="group transition-colors duration-200 hover:bg-blue-50/30"
                     >
                       {/* User Details */}

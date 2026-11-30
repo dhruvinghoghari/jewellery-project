@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "../axios/api.js";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -8,6 +10,7 @@ import {
   faCheckCircle,
   faTimesCircle,
   faArrowLeft,
+  faHeart,
 } from "@fortawesome/free-solid-svg-icons";
 import { useCart } from "../context/CartContext";
 import { toast } from "react-toastify";
@@ -21,49 +24,136 @@ function ProductDetails() {
   const [selectedImage, setSelectedImage] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [favorites, setFavorites] = useState([]);
 
-  useEffect(() => {
-    const fetchProducts = async () => {
+useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      // Fetch single product directly by ID
+      const response = await axios.get(`/public/products/${id}`);
+
+      const foundProduct = response.data.product;
+
+      if (!foundProduct) {
+        setError("Product not found.");
+        return;
+      }
+
+      setProduct(foundProduct);
+
+      setSelectedImage(
+        foundProduct.thumbnail || foundProduct.images?.[0] || "",
+      );
+
+      // Fetch related products separately
       try {
-        setLoading(true);
-        setError("");
-
-        const response = await axios.get("/public/products");
-        const productList = response.data.products || [];
-        const foundProduct = productList.find((item) => item._id === id);
-
-        if (!foundProduct) {
-          setError("Product not found.");
-          return;
-        }
-
-        setProduct(foundProduct);
-
-        setSelectedImage(
-          foundProduct.thumbnail || foundProduct.images?.[0] || "",
+        const relatedResponse = await axios.get(
+          `/public/products?category=${encodeURIComponent(
+            foundProduct.category,
+          )}&limit=10`,
         );
 
-        // Same Category Related Products
-        const related = productList.filter((item) => {
-          return (
+        const productList = relatedResponse.data.products || [];
+
+        const related = productList.filter(
+          (item) =>
             item._id !== foundProduct._id &&
             item.category?.trim().toLowerCase() ===
               foundProduct.category?.trim().toLowerCase() &&
-            item.status === "Active"
-          );
-        });
+            item.status === "Active",
+        );
 
         setRelatedProducts(related.slice(0, 4));
-      } catch (err) {
-        console.error("Fetch product error:", err);
-        setError("Unable to load product details. Please try again.");
-      } finally {
-        setLoading(false);
+      } catch (relatedError) {
+        console.log("Related Products Error:", relatedError);
+        setRelatedProducts([]);
+      }
+    } catch (err) {
+      console.error("Fetch product error:", err);
+
+      setError(
+        err.response?.status === 404
+          ? "Product not found."
+          : "Unable to load product details. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchProducts();
+}, [id]);
+
+  // GET USER WISHLIST
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      try {
+        const response = await axios.get("/wishlist");
+
+        const wishlistData = response.data.wishlist;
+
+        const products = Array.isArray(wishlistData)
+          ? wishlistData
+              .filter((item) => item.product)
+              .map((item) => item.product)
+          : [];
+
+        setFavorites(products);
+      } catch (error) {
+        console.log(
+          "FETCH WISHLIST ERROR:",
+          error.response?.data?.message || error.message,
+        );
       }
     };
 
-    fetchProducts();
-  }, [id]);
+    fetchWishlist();
+  }, []);
+
+  // ADD / REMOVE WISHLIST
+  const handleToggleFavorite = async (product) => {
+    const productId = product._id || product.id;
+
+    const alreadyFavorite = favorites.some(
+      (item) => String(item._id || item.id) === String(productId),
+    );
+
+    try {
+      if (alreadyFavorite) {
+        await axios.delete("/wishlist/remove", {
+          data: { productId },
+        });
+
+        setFavorites((prev) =>
+          prev.filter(
+            (item) => String(item._id || item.id) !== String(productId),
+          ),
+        );
+      } else {
+        const response = await axios.post("/wishlist/add", {
+          productId,
+        });
+
+        if (response.data.success) {
+          setFavorites((prev) => {
+            const exists = prev.some(
+              (item) => String(item._id || item.id) === String(productId),
+            );
+
+            return exists ? prev : [...prev, product];
+          });
+        }
+      }
+    } catch (error) {
+      console.log(
+        "WISHLIST ERROR:",
+        error.response?.data?.message || error.message,
+      );
+    }
+  };
 
   //add to cart
   const { addToCart } = useCart();
@@ -80,24 +170,24 @@ function ProductDetails() {
     }
   };
   if (loading) {
-  return (
-    <div className="min-h-screen bg-[#F5F7FB] flex items-center justify-center">
-      <div className="text-center">
-        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
+    return (
+      <div className="min-h-screen bg-[#F5F7FB] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
 
-        <p className="text-gray-500 font-medium mt-5">
-          Loading product details...
-        </p>
+          <p className="text-gray-500 font-medium mt-5">
+            Loading product details...
+          </p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   if (error || !product) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-5 text-center">
         <h2 className="text-2xl font-bold">{error || "Product not found."}</h2>
-        <Link
+        <Link data-aos="fade-right"
           to="/Product"
           className="rounded-lg bg-[#654332] px-6 py-3 font-bold text-white"
         >
@@ -130,10 +220,35 @@ function ProductDetails() {
         </Link>
 
         {/* Product Details Layout */}
-        <div className="grid min-w-0 grid-cols-1 gap-6 rounded-2xl  p-3 shadow-xl sm:gap-8 sm:p-5 lg:grid-cols-2 lg:gap-10 lg:p-8">
+        <div   data-aos="fade-up" className="grid min-w-0 grid-cols-1 gap-6 rounded-2xl  p-3 shadow-xl sm:gap-8 sm:p-5 lg:grid-cols-2 lg:gap-10 lg:p-8">
           {/* Left Side: Product Images */}
-          <div className="min-w-0">
+          <div  data-aos="fade-right"  className="min-w-0">
             <div className="relative overflow-hidden rounded-xl bg-[#F3E7D6]">
+              <button
+                type="button"
+                onClick={() => handleToggleFavorite(product)}
+                aria-label={
+                  favorites.some(
+                    (item) =>
+                      String(item._id || item.id) === String(product._id),
+                  )
+                    ? "Remove from wishlist"
+                    : "Add to wishlist"
+                }
+                className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md transition-all duration-200 hover:scale-110"
+              >
+                <FontAwesomeIcon
+                  icon={faHeart}
+                  className={`text-xl transition-colors duration-200 ${
+                    favorites.some(
+                      (item) =>
+                        String(item._id || item.id) === String(product._id),
+                    )
+                      ? "text-red-500"
+                      : "text-gray-400"
+                  }`}
+                />
+              </button>
               {selectedImage ? (
                 <img
                   src={getImageUrl(selectedImage)}
@@ -147,7 +262,7 @@ function ProductDetails() {
 
             {/* Thumbnail Images */}
             {gallery.length > 1 && (
-              <div className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:gap-3">
+              <div  className="mt-3 grid grid-cols-4 gap-2 sm:mt-4 sm:gap-3">
                 {gallery.map((image, index) => (
                   <button
                     key={`${image}-${index}`}
@@ -297,7 +412,7 @@ function ProductDetails() {
       </div>
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <section className="mt-12 border-t border-[#E8DCCB] pt-8">
+        <section  data-aos="fade-up" className="mt-12 border-t border-[#E8DCCB] pt-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold text-[#3D2B1F] sm:text-3xl">

@@ -3,6 +3,9 @@ import { useEffect, useState, useCallback } from "react";
 import API from "../axios/api";
 import { toast } from "react-toastify";
 import useDebounce from "../hooks/useDebounce";
+import Pagination from "../components/Pagination";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -30,36 +33,50 @@ const Category = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  // GET ALL CATEGORIES WITH BACKEND SEARCH
+  // PAGINATION
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowPerPage, setRowPerPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCategories, setTotalCategories] = useState(0);
+
+  // GET ALL CATEGORIES WITH SEARCH AND PAGINATION
   const fetchCategories = useCallback(
-    async (searchValue = debouncedSearch) => {
+    async (searchValue = debouncedSearch, page = currentPage, limit = rowPerPage) => {
       try {
         setLoading(true);
 
         const response = await API.get("/category/all", {
           params: {
             search: searchValue,
+            page,
+            limit,
           },
         });
 
         if (response.data.success) {
           setCategories(response.data.categories || []);
+
+          const pagination = response.data.pagination;
+
+          setCurrentPage(pagination?.currentPage || 1);
+          setTotalPages(pagination?.totalPages || 1);
+          setTotalCategories(pagination?.totalCategories || 0);
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch categories",
+          error.response?.data?.message || "Failed to fetch categories"
         );
       } finally {
         setLoading(false);
       }
     },
-    [debouncedSearch],
+    [debouncedSearch, currentPage, rowPerPage]
   );
 
-  // FETCH CATEGORIES WHEN DEBOUNCED SEARCH CHANGES
+  // FETCH WHEN SEARCH / PAGE / LIMIT CHANGES
   useEffect(() => {
-    fetchCategories(debouncedSearch);
-  }, [fetchCategories, debouncedSearch]);
+    fetchCategories(debouncedSearch, currentPage, rowPerPage);
+  }, [debouncedSearch, currentPage, rowPerPage, fetchCategories]);
 
   // RESET FORM
   const resetForm = () => {
@@ -98,7 +115,8 @@ const Category = () => {
 
         resetForm();
 
-        await fetchCategories(debouncedSearch);
+        // Refresh current page
+        await fetchCategories(debouncedSearch, currentPage, rowPerPage);
       }
     } catch (error) {
       toast.error(error.response?.data?.message || "Something went wrong");
@@ -122,7 +140,7 @@ const Category = () => {
   // DELETE CATEGORY
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this category?",
+      "Are you sure you want to delete this category?"
     );
 
     if (!confirmDelete) return;
@@ -137,7 +155,18 @@ const Category = () => {
           resetForm();
         }
 
-        await fetchCategories(debouncedSearch);
+        // Calculate page after deletion
+        const remainingCategories = totalCategories - 1;
+        const updatedTotalPages = Math.max(
+          1,
+          Math.ceil(remainingCategories / rowPerPage)
+        );
+
+        const nextPage = Math.min(currentPage, updatedTotalPages);
+
+        setCurrentPage(nextPage);
+
+        await fetchCategories(debouncedSearch, nextPage, rowPerPage);
       }
     } catch (error) {
       toast.error(error.response?.data?.message || "Category delete failed");
@@ -146,11 +175,11 @@ const Category = () => {
 
   // STATISTICS
   const activeCount = categories.filter(
-    (category) => category.status === "Active",
+    (category) => category.status === "Active"
   ).length;
 
   const inactiveCount = categories.filter(
-    (category) => category.status === "Inactive",
+    (category) => category.status === "Inactive"
   ).length;
 
   // CENTER LOADING SPINNER
@@ -172,7 +201,7 @@ const Category = () => {
     <div className="min-h-screen bg-slate-100 p-4 md:p-7">
 
       {/* PAGE HEADER */}
-      <div className="mb-7 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:flex-row md:items-center">
+      <div   data-aos="fade-down" className="mb-7 flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:flex-row md:items-center">
         <div>
           <div className="mb-2 flex items-center gap-2 text-[#142F55]">
             <FontAwesomeIcon icon={faLayerGroup} />
@@ -193,7 +222,7 @@ const Category = () => {
 
         <button
           type="button"
-          onClick={() => fetchCategories(debouncedSearch)}
+          onClick={() => fetchCategories(debouncedSearch, currentPage, rowPerPage)}
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-xl border border-[#142F55] bg-white px-5 py-3 text-sm font-semibold text-[#142F55] transition hover:bg-[#142F55] hover:text-white disabled:opacity-60"
         >
@@ -206,7 +235,7 @@ const Category = () => {
       </div>
 
       {/* STATISTICS */}
-      <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div  data-aos="fade-up" className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <p className="text-sm font-medium text-slate-500">
@@ -214,7 +243,7 @@ const Category = () => {
           </p>
 
           <h2 className="mt-2 text-3xl font-bold text-[#142F55]">
-            {categories.length}
+            {totalCategories}
           </h2>
         </div>
 
@@ -241,7 +270,7 @@ const Category = () => {
       </div>
 
       {/* ADD / EDIT FORM */}
-      <div className="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div  data-aos="fade-up" className="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
         <div className="flex items-center gap-3 border-b border-slate-200 bg-white p-5 md:px-7">
 
@@ -367,7 +396,10 @@ const Category = () => {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search category..."
               className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#142F55] focus:ring-2 focus:ring-blue-100"
             />
@@ -421,11 +453,12 @@ const Category = () => {
                 categories.map((category, index) => (
                   <tr
                     key={category._id}
+                    data-aos="fade-up"
                     className="border-b border-slate-100 transition hover:bg-blue-50/40"
                   >
 
                     <td className="px-6 py-5 text-sm font-medium text-slate-500">
-                      {index + 1}
+                      {(currentPage - 1) * rowPerPage + index + 1}
                     </td>
 
                     <td className="px-6 py-5">
@@ -491,16 +524,31 @@ const Category = () => {
           <p className="text-sm text-slate-500">
             Showing{" "}
             <span className="font-bold text-[#142F55]">
-              {categories.length}
-            </span>{" "}
-            of{" "}
+              {totalCategories === 0
+                ? 0
+                : (currentPage - 1) * rowPerPage + 1}
+            </span>
+            {" "}to{" "}
             <span className="font-bold text-[#142F55]">
-              {categories.length}
-            </span>{" "}
-            categories
+              {Math.min(currentPage * rowPerPage, totalCategories)}
+            </span>
+            {" "}of{" "}
+            <span className="font-bold text-[#142F55]">
+              {totalCategories}
+            </span>
+            {" "}categories
           </p>
 
         </div>
+
+        {/* PAGINATION */}
+        <Pagination
+          totalpages={totalPages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          rowPerPage={rowPerPage}
+          setRowPerPage={setRowPerPage}
+        />
 
       </div>
     </div>

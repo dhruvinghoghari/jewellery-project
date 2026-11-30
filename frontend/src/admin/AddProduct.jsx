@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from "react";
 import API from "../axios/api";
 import { toast } from "react-toastify";
+import AOS from "aos";
+import "aos/dist/aos.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 import {
   faMagnifyingGlass,
   faRotate,
@@ -40,7 +43,7 @@ function AddProduct() {
   const [totalActive, setTotalActive] = useState(0);
   const [totalInactive, setTotalInactive] = useState(0);
 
-  const [limit, setLimit] = useState(5);
+  const [limit, setLimit] = useState(10);
   const [sortBy, setSortBy] = useState("");
 
   const initialForm = {
@@ -402,7 +405,7 @@ function AddProduct() {
     <div className="min-h-screen rounded-2xl border border-slate-200 bg-[#F5F7FB] p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
         {/* HEADER */}
-        <div className="mb-7 flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div   data-aos="fade-down" className="mb-7 flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               Products
@@ -426,7 +429,7 @@ function AddProduct() {
         {/* ADD / EDIT MODAL */}
         {isopen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4 lg:p-6"
+            className=" fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4 lg:p-6"
             onClick={closePopup}
           >
             <div
@@ -929,7 +932,7 @@ function AddProduct() {
         </div>
 
         {/* PRODUCT TABLE */}
-        <div className="mt-6 w-full min-w-0  overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div  data-aos="fade-up" className="mt-6 w-full min-w-0  overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
             <h2 className="text-xl font-bold text-slate-900">Product List</h2>
             <p className="mt-1 text-sm text-slate-500">
@@ -980,6 +983,7 @@ function AddProduct() {
                   filteredProduct.map((product) => (
                     <tr
                       key={product._id}
+                       data-aos="fade-up"
                       className="transition-colors duration-200 hover:bg-blue-50/50"
                     >
                       <td className="px-5 py-4">

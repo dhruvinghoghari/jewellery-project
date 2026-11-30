@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../axios/api";
 import { toast } from "react-toastify";
+import AOS from "aos";
+import "aos/dist/aos.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -48,7 +50,10 @@ function AdminDashboard() {
   return (
     <div className="min-h-screen bg-[#F5F7FB] p-4 sm:p-6 lg:p-8">
       {/* PAGE HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div
+        data-aos="fade-down"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8"
+      >
         <div>
           <h1 className="text-3xl sm:text-4xl font-bold text-[#142F55]">
             Dashboard
@@ -66,6 +71,7 @@ function AdminDashboard() {
         >
           <FontAwesomeIcon
             icon={faRotate}
+            data-aos="zoom-in"
             className={loading ? "animate-spin" : ""}
           />
           Refresh
@@ -90,7 +96,11 @@ function AdminDashboard() {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {/* TOTAL USERS */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div
+              data-aos="fade-up"
+              data-aos-delay="0"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            >
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-gray-500 text-sm font-semibold">
@@ -126,7 +136,11 @@ function AdminDashboard() {
             </div>
 
             {/* TOTAL PRODUCTS */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div
+              data-aos="fade-up"
+              data-aos-delay="100"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            >
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-gray-500 text-sm font-semibold">
@@ -164,7 +178,11 @@ function AdminDashboard() {
             </div>
 
             {/* TOTAL CATEGORIES */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div
+              data-aos="fade-up"
+              data-aos-delay="200"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            >
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-gray-500 text-sm font-semibold">
@@ -200,7 +218,11 @@ function AdminDashboard() {
             </div>
 
             {/* TOTAL ORDERS */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div
+              data-aos="fade-up"
+              data-aos-delay="300"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            >
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-gray-500 text-sm font-semibold">
@@ -236,7 +258,11 @@ function AdminDashboard() {
             </div>
 
             {/* TOTAL REVENUE */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div
+              data-aos="fade-up"
+              data-aos-delay="300"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            >
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-gray-500 text-sm font-semibold">
@@ -277,7 +303,11 @@ function AdminDashboard() {
             </div>
 
             {/* PENDING ORDERS */}
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div
+              data-aos="fade-up"
+              data-aos-delay="400"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            >
               <div className="flex justify-between items-center">
                 <div>
                   <p className="text-gray-500 text-sm font-semibold">
@@ -316,7 +346,11 @@ function AdminDashboard() {
           </div>
 
           {/* DELIVERED ORDERS */}
-          <div className="group bg-white p-6 lg:mt-10 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+          <div
+            data-aos="fade-up"
+            data-aos-delay="500"
+            className="group bg-white p-6 lg:mt-10 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+          >
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-gray-500 text-sm font-semibold">
@@ -348,7 +382,11 @@ function AdminDashboard() {
           </div>
 
           {/* PROFESSIONAL JEWELORA BANNER */}
-          <div className="mt-8 relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#142F55] via-[#1D416F] to-[#31577F] p-7 sm:p-10 shadow-lg">
+          <div
+            data-aos="fade-up"
+            data-aos-delay="600"
+            className="mt-8 relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#142F55] via-[#1D416F] to-[#31577F] p-7 sm:p-10 shadow-lg"
+          >
             <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div className="max-w-2xl">
                 <p className="text-[#E5C18A] uppercase tracking-[3px] text-xs font-bold mb-3">
@@ -385,7 +423,10 @@ function AdminDashboard() {
 
       {/* NO DATA */}
       {!loading && !stats && (
-        <div className="bg-white rounded-2xl p-10 text-center shadow-sm border border-gray-100">
+        <div
+          data-aos="zoom-in"
+          className="bg-white rounded-2xl p-10 text-center shadow-sm border border-gray-100"
+        >
           <p className="text-gray-600 font-semibold">
             Dashboard data is not available.
           </p>
