@@ -17,12 +17,14 @@ function ProductCard({ product, isFavorite, onToggleFavorite }) {
   const inStock = stock > 0;
 
   const imageBaseUrl = import.meta.env.VITE_API_URL
-    ? import.meta.env.VITE_API_URL.split("/api")[0]
-    : "";
+  ? import.meta.env.VITE_API_URL.split("/api")[0]
+  : "";
 
-  const imageUrl = product.thumbnail
-    ? `${imageBaseUrl}${product.thumbnail}`
-    : "/placeholder.png";
+const imageUrl = product.thumbnail
+  ? product.thumbnail.startsWith("http")
+    ? product.thumbnail
+    : `${imageBaseUrl}${product.thumbnail}`
+  : "/placeholder.png";
 
   const handleAddToCart = async () => {
     if (!user) {
