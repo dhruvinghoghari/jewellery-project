@@ -1,24 +1,7 @@
-
 const multer = require("multer");
-const path = require("path");
 
-const storage = multer.diskStorage({
-  // Image kya folder ma save thase
-  destination: (req, file, cb) => {
-    cb(null, "image");
-  },
-
-  // Image nu unique name banavse
-  filename: (req, file, cb) => {
-    const uniqueName =
-      Date.now() +
-      "-" +
-      Math.round(Math.random() * 1e9) +
-      path.extname(file.originalname);
-
-    cb(null, uniqueName);
-  },
-});
+// Store image temporarily in memory
+const storage = multer.memoryStorage();
 
 const image = multer({
   storage: storage,
@@ -26,6 +9,22 @@ const image = multer({
   // Maximum image size: 5 MB
   limits: {
     fileSize: 5 * 1024 * 1024,
+  },
+
+  // Allow only image files
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only JPG, PNG and WEBP images are allowed"));
+    }
   },
 });
 

@@ -1,4 +1,5 @@
 const addProductModel = require("../models/addproduct");
+const uploadImage = require("../services/cloudinaryUpload");
 
 // ================= ADD PRODUCT =================
 const addproduct = async (req, res) => {
@@ -45,18 +46,33 @@ const addproduct = async (req, res) => {
       });
     }
 
-    const thumbnail = `/image/${req.files.thumbnail[0].filename}`;
 
-    const uploadedImages = req.files.images || [];
+const thumbnailResult = await uploadImage(
+  req.files.thumbnail[0].buffer,
+  "jewelora/products"
+);
 
-    if (uploadedImages.length > 3) {
-      return res.status(400).json({
-        success: false,
-        message: "Maximum 3 additional images allowed",
-      });
-    }
+const thumbnail = thumbnailResult.secure_url;
 
-    const images = uploadedImages.map((file) => `/image/${file.filename}`);
+const uploadedImages = req.files.images || [];
+
+if (uploadedImages.length > 3) {
+  return res.status(400).json({
+    success: false,
+    message: "Maximum 3 additional images allowed",
+  });
+}
+
+const images = await Promise.all(
+  uploadedImages.map(async (file) => {
+    const result = await uploadImage(
+      file.buffer,
+      "jewelora/products"
+    );
+
+    return result.secure_url;
+  })
+);
 
     const product = await addProductModel.create({
       productname,
@@ -266,35 +282,51 @@ const updateProduct = async (req, res) => {
     if (status !== undefined) product.status = status;
     if (description !== undefined) product.description = description;
 
-    // Update main thumbnail only if a new file is uploaded
-    if (req.files?.thumbnail?.length > 0) {
-      product.thumbnail = `/image/${req.files.thumbnail[0].filename}`;
+   // Update main thumbnail using Cloudinary
+if (req.files?.thumbnail?.length > 0) {
+  const thumbnailResult = await uploadImage(
+    req.files.thumbnail[0].buffer,
+    "jewelora/products"
+  );
+
+  product.thumbnail = thumbnailResult.secure_url;
+}
+
+   // Update additional images using Cloudinary
+if (req.files?.images?.length > 0) {
+  const uploadedImages = req.files.images;
+
+  if (uploadedImages.length > 3) {
+    return res.status(400).json({
+      success: false,
+      message: "Maximum 3 additional images allowed",
+    });
+  }
+
+  const slots =
+    imageSlots === undefined
+      ? []
+      : Array.isArray(imageSlots)
+        ? imageSlots
+        : [imageSlots];
+
+  const updatedImages = [...(product.images || [])];
+
+  for (let index = 0; index < uploadedImages.length; index++) {
+    const slotIndex = Number(slots[index]);
+
+    if (Number.isInteger(slotIndex) && slotIndex >= 0 && slotIndex <= 2) {
+      const result = await uploadImage(
+        uploadedImages[index].buffer,
+        "jewelora/products"
+      );
+
+      updatedImages[slotIndex] = result.secure_url;
     }
+  }
 
-    // Update additional images in their selected slots
-    if (req.files?.images?.length > 0) {
-      const uploadedImages = req.files.images;
-
-      const slots =
-        imageSlots === undefined
-          ? []
-          : Array.isArray(imageSlots)
-            ? imageSlots
-            : [imageSlots];
-
-      const updatedImages = [...(product.images || [])];
-
-      uploadedImages.forEach((file, index) => {
-        const slotIndex = Number(slots[index]);
-
-        if (Number.isInteger(slotIndex) && slotIndex >= 0 && slotIndex <= 2) {
-          updatedImages[slotIndex] = `/image/${file.filename}`;
-        }
-      });
-
-      product.images = updatedImages;
-    }
-
+  product.images = updatedImages;
+}
     const updatedProduct = await product.save();
 
     return res.status(200).json({
