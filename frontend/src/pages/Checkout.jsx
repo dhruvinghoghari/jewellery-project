@@ -65,6 +65,17 @@ const Checkout = () => {
   // Image Base URL
   const imageBaseUrl = import.meta.env.VITE_API_URL?.split("/api")[0] || "";
 
+  // Product Image URL
+const getImageUrl = (path) => {
+  if (!path) return "/placeholder.png";
+
+  if (path.startsWith("http")) {
+    return path;
+  }
+
+  return `${imageBaseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
+};
+
   // Format Price
   const formatPrice = (amount) =>
     Number(amount || 0).toLocaleString("en-IN", {
@@ -535,11 +546,9 @@ const Checkout = () => {
 
                         const gst = Number(item.gst ?? item.product?.gst ?? 0);
 
-                        const image = item.thumbnail || item.product?.thumbnail;
+                     const image = item.thumbnail || item.product?.thumbnail;
 
-                        const imageUrl = image
-                          ? `${imageBaseUrl}${image}`
-                          : "/placeholder.png";
+const imageUrl = getImageUrl(image);
 
                         return (
                           <div
