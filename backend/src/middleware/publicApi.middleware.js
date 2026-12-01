@@ -1,9 +1,14 @@
-const publicApiMiddleware = (req, res, next) => {
-  if (req.headers.accept?.includes("text/html")) {
-    return res.redirect(`${process.env.CLIENT_URL}/product`);
-  }
+const verifyApiKey = (req, res, next) => {
+    const apiKey = req.headers["x-api-key"];
 
-  next();
+    if (!apiKey || apiKey !== process.env.API_KEY) {
+        return res.status(403).json({
+            success: false,
+            message: "Access denied."
+        });
+    }
+
+    next();
 };
 
-module.exports = publicApiMiddleware;
+module.exports = verifyApiKey;
