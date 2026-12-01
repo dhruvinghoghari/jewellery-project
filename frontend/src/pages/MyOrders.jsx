@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import API from "../axios/api";
@@ -25,6 +24,16 @@ import generateInvoice from "../utils/generateInvoice";
 
 const MyOrders = () => {
   const IMAGE_URL = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
+
+  const getImageUrl = (path) => {
+    if (!path) return "/placeholder.png";
+
+    if (path.startsWith("http")) {
+      return path;
+    }
+
+    return `${IMAGE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+  };
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -152,35 +161,39 @@ const MyOrders = () => {
 
     if (activeFilter === "Active") {
       return ["Pending", "Confirmed", "Processing", "Shipped"].includes(
-        order.orderStatus
+        order.orderStatus,
       );
     }
 
     return true;
   });
 
-  
- // Loading State
-if (loading) {
-  return (
-    <div  data-aos="fade-in" className="min-h-[65vh] flex items-center justify-center">
-      <div className="text-center">
-        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
+  // Loading State
+  if (loading) {
+    return (
+      <div
+        data-aos="fade-in"
+        className="min-h-[65vh] flex items-center justify-center"
+      >
+        <div className="text-center">
+          <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
 
-        <p className="text-gray-500 font-medium mt-5">
-          Fetching your Jewelora orders...
-        </p>
+          <p className="text-gray-500 font-medium mt-5">
+            Fetching your Jewelora orders...
+          </p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FCF6ED] px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
       <div className="max-w-6xl mx-auto">
-
         {/* Header */}
-        <div  data-aos="fade-down" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DCCB] pb-6 mb-8">
+        <div
+          data-aos="fade-down"
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8DCCB] pb-6 mb-8"
+        >
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A88241]">
               Account Dashboard
@@ -200,8 +213,7 @@ if (loading) {
               <span className="h-2 w-2 rounded-full bg-[#A88241]"></span>
 
               <span className="text-xs font-semibold text-[#3D2B1F]">
-                Total {orders.length}{" "}
-                {orders.length === 1 ? "Order" : "Orders"}
+                Total {orders.length} {orders.length === 1 ? "Order" : "Orders"}
               </span>
             </div>
           )}
@@ -209,7 +221,10 @@ if (loading) {
 
         {/* Filter Tabs */}
         {orders.length > 0 && (
-          <div data-aos="fade-up" className="mb-7 flex flex-wrap items-center gap-2">
+          <div
+            data-aos="fade-up"
+            className="mb-7 flex flex-wrap items-center gap-2"
+          >
             {["All", "Active", "Delivered", "Cancelled"].map((tab) => (
               <button
                 key={tab}
@@ -228,11 +243,16 @@ if (loading) {
 
                 {tab === "Active" && (
                   <span className="ml-2 opacity-70">
-                    {orders.filter((o) =>
-                      ["Pending", "Confirmed", "Processing", "Shipped"].includes(
-                        o.orderStatus
-                      )
-                    ).length}
+                    {
+                      orders.filter((o) =>
+                        [
+                          "Pending",
+                          "Confirmed",
+                          "Processing",
+                          "Shipped",
+                        ].includes(o.orderStatus),
+                      ).length
+                    }
                   </span>
                 )}
 
@@ -259,13 +279,11 @@ if (loading) {
               <FontAwesomeIcon icon={faBoxOpen} className="text-2xl" />
             </div>
 
-            <h2 className="text-xl font-bold text-[#3D2B1F]">
-              No Orders Yet
-            </h2>
+            <h2 className="text-xl font-bold text-[#3D2B1F]">No Orders Yet</h2>
 
             <p className="mt-2 max-w-sm text-sm leading-6 text-[#6E5D4F]">
-              Your jewellery box is waiting. Explore our timeless collection
-              and place your first order today.
+              Your jewellery box is waiting. Explore our timeless collection and
+              place your first order today.
             </p>
 
             <Link
@@ -299,21 +317,21 @@ if (loading) {
           <div className="space-y-6">
             {filteredOrders.map((order) => {
               const firstItem = order.items?.[0];
-
-              const imagePath = firstItem?.thumbnail
-                ? `${IMAGE_URL}/${firstItem.thumbnail.replace(/^\/+/, "")}`
-                : "";
+              const imagePath = getImageUrl(firstItem?.thumbnail);
 
               return (
                 <div
-                  key={order._id}     data-aos="fade-up"
-  data-aos-delay={(filteredOrders.indexOf(order) % 4) * 100}
+                  key={order._id}
+                  data-aos="fade-up"
+                  data-aos-delay={(filteredOrders.indexOf(order) % 4) * 100}
                   className="overflow-hidden rounded-2xl border border-[#E8DCCB] bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4B98C] hover:shadow-lg"
                 >
                   {/* Card Top Meta Bar */}
-                  <div data-aos="fade-down" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F2E9DC] bg-[#FAF5EC] px-5 py-4 sm:px-6">
+                  <div
+                    data-aos="fade-down"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F2E9DC] bg-[#FAF5EC] px-5 py-4 sm:px-6"
+                  >
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-
                       {/* Order ID */}
                       <div>
                         <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#8C7A6B]">
@@ -349,7 +367,7 @@ if (loading) {
                               day: "2-digit",
                               month: "short",
                               year: "numeric",
-                            }
+                            },
                           )}
                         </span>
                       </div>
@@ -367,7 +385,6 @@ if (loading) {
                             icon={faCreditCard}
                             className="text-[#A88241]"
                           />
-
                           {order.paymentMethod}{" "}
                           <span className="text-xs font-normal capitalize text-[#6E5D4F]">
                             ({order.paymentStatus})
@@ -379,7 +396,7 @@ if (loading) {
                     {/* Status */}
                     <span
                       className={`inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold ${getStatusStyle(
-                        order.orderStatus
+                        order.orderStatus,
                       )}`}
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-current"></span>
@@ -389,12 +406,18 @@ if (loading) {
 
                   {/* Card Body */}
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-5 py-6 sm:px-6">
-
                     {/* Product Information */}
-                    <div data-aos="fade-right" className="flex min-w-0 items-center gap-4 sm:gap-5">
-                      {imagePath ? (
+                    <div
+                      data-aos="fade-right"
+                      className="flex min-w-0 items-center gap-4 sm:gap-5"
+                    >
+                      {firstItem?.thumbnail ? (
                         <img
                           src={imagePath}
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = "/placeholder.png";
+                          }}
                           alt={firstItem?.productname || "Product"}
                           className="h-24 w-24 sm:h-28 sm:w-28 shrink-0 rounded-xl border border-[#E8DCCB] bg-[#FAF5EC] object-cover"
                         />
@@ -449,8 +472,10 @@ if (loading) {
                     </div>
 
                     {/* Actions */}
-                    <div  data-aos="fade-left" className="flex flex-col sm:flex-row md:flex-col items-center justify-end gap-3 border-t md:border-t-0 border-[#F2E9DC] pt-4 md:pt-0 shrink-0">
-
+                    <div
+                      data-aos="fade-left"
+                      className="flex flex-col sm:flex-row md:flex-col items-center justify-end gap-3 border-t md:border-t-0 border-[#F2E9DC] pt-4 md:pt-0 shrink-0"
+                    >
                       {/* View Details */}
                       <Link
                         to={`/my-orders/${order.orderId}`}
