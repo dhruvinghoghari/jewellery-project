@@ -1,6 +1,6 @@
 
 const authModel = require("../models/auth");
-const uploadImage = require("../services/uploadImage");
+const uploadImage = require("../services/cloudinaryUpload");
 const cloudinary = require("../services/cloudinary");
 
 // Delete old Cloudinary image
