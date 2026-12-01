@@ -189,7 +189,6 @@ const getImageUrl = (path) => {
           {/* Product List */}
           <div className="space-y-6 lg:col-span-2">
             {cartItems.map((item) => {
-              console.log("CART IMAGE:", item.thumbnail, getImageUrl(item.thumbnail));
               const productId =
                 typeof item.product === "object"
                   ? item.product?._id
