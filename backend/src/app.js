@@ -31,9 +31,7 @@ app.use(express.urlencoded({ extended: true }));
 // Serve product images
 app.use("/image", express.static(path.join(process.cwd(), "image")));
 
-// profiles img save
 
-app.use("/profiles", express.static(path.join(process.cwd(), "profiles")));
 
 // Admin and authentication routes
 app.use("/api/auth", authroutes);
