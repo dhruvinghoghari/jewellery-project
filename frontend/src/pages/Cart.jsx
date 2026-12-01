@@ -34,6 +34,18 @@ function Cart() {
     ? import.meta.env.VITE_API_URL.split("/api")[0]
     : "";
 
+
+    // Product Image URL
+const getImageUrl = (path) => {
+  if (!path) return "/placeholder.png";
+
+  if (path.startsWith("http")) {
+    return path;
+  }
+
+  return `${imageBaseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
+};
+
   const formatPrice = (price) => Number(price || 0).toLocaleString("en-IN");
 
  if (!cartReady) {
@@ -177,6 +189,7 @@ function Cart() {
           {/* Product List */}
           <div className="space-y-6 lg:col-span-2">
             {cartItems.map((item) => {
+              console.log("CART IMAGE:", item.thumbnail, getImageUrl(item.thumbnail));
               const productId =
                 typeof item.product === "object"
                   ? item.product?._id
@@ -196,19 +209,15 @@ function Cart() {
                       to={`/product/${productId}`}
                       className="relative block h-60 shrink-0 overflow-hidden rounded-2xl bg-[#F5EDE3] sm:h-44 sm:w-40"
                     >
-                      <img
-                        src={
-                          item.thumbnail
-                            ? `${imageBaseUrl}${item.thumbnail}`
-                            : "/placeholder.png"
-                        }
-                        alt={item.productname || "Jewellery"}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = "/placeholder.png";
-                        }}
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                      />
+                    <img
+ src={getImageUrl(item.thumbnail)}
+  alt={item.productname || "Jewellery"}
+  onError={(e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = "/placeholder.png";
+  }}
+  className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+/>
 
                       <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.2em] text-[#75452D] shadow-sm backdrop-blur">
                         Jewelora
