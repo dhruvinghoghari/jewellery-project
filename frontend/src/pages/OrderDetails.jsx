@@ -31,6 +31,16 @@ const OrderDetails = () => {
 
   const IMAGE_URL = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, "");
 
+  const getImageUrl = (path) => {
+    if (!path) return "";
+
+    if (path.startsWith("http")) {
+      return path;
+    }
+
+    return `${IMAGE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+  };
+
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -104,21 +114,20 @@ const OrderDetails = () => {
     }
   };
 
-  
- // Loading
-if (loading) {
-  return (
-    <div className="min-h-[65vh] flex items-center justify-center">
-      <div className="text-center">
-        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
+  // Loading
+  if (loading) {
+    return (
+      <div className="min-h-[65vh] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-14 h-14 border-4 border-gray-200 border-t-[#142F55] rounded-full animate-spin mx-auto"></div>
 
-        <p className="text-gray-500 font-medium mt-5">
-          Loading order details...
-        </p>
+          <p className="text-gray-500 font-medium mt-5">
+            Loading order details...
+          </p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   // Not Found
   if (!order) {
@@ -308,9 +317,7 @@ if (loading) {
 
               <div className="divide-y divide-[#EEE8E0] border-y border-[#EEE8E0]">
                 {order.items?.map((item, index) => {
-                  const imagePath = item.thumbnail
-                    ? `${IMAGE_URL}/${String(item.thumbnail).replace(/^\/+/, "")}`
-                    : "";
+                  const imagePath = getImageUrl(item.thumbnail);
 
                   const itemTotal =
                     Number(item.subtotal || 0) + Number(item.gstAmount || 0);
@@ -324,7 +331,11 @@ if (loading) {
                         {imagePath ? (
                           <img
                             src={imagePath}
-                            alt={item.productname}
+                            alt={item.productname || "Product"}
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = "/placeholder.png";
+                            }}
                             className="h-[68px] w-[68px] shrink-0 rounded-lg border border-[#EAE2D8] bg-[#FCF8F2] object-cover sm:h-[76px] sm:w-[76px]"
                           />
                         ) : (
