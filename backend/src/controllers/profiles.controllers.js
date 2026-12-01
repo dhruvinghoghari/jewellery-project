@@ -1,7 +1,29 @@
 
-const fs = require("fs/promises");
-const path = require("path");
 const authModel = require("../models/auth");
+const uploadImage = require("../services/uploadImage");
+const cloudinary = require("../services/cloudinary");
+
+// Delete old Cloudinary image
+const deleteCloudinaryImage = async (imageUrl) => {
+  if (!imageUrl || !imageUrl.includes("res.cloudinary.com")) return;
+
+  try {
+    const url = new URL(imageUrl);
+    const uploadPath = url.pathname.split("/upload/")[1];
+
+    if (!uploadPath) return;
+
+    const publicId = uploadPath
+      .replace(/^v\d+\//, "")
+      .replace(/\.[^/.]+$/, "");
+
+    await cloudinary.uploader.destroy(publicId, {
+      resource_type: "image",
+    });
+  } catch (error) {
+    console.log("Old Profile Image Delete Error:", error.message);
+  }
+};
 
 // Update Profile Details
 async function UpdateProfile(req, res) {
@@ -53,7 +75,6 @@ async function UpdateProfile(req, res) {
       message: "Profile updated successfully",
       user,
     });
-
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -61,7 +82,6 @@ async function UpdateProfile(req, res) {
     });
   }
 }
-
 
 // Upload Profile Image
 async function UploadProfileImage(req, res) {
@@ -76,29 +96,25 @@ async function UploadProfileImage(req, res) {
     const user = await authModel.findById(req.user.id);
 
     if (!user) {
-      await fs.unlink(req.file.path).catch(() => {});
-
       return res.status(404).json({
         success: false,
         message: "User not found",
       });
     }
 
+    const result = await uploadImage(
+      req.file.buffer,
+      "jewelora/profiles"
+    );
+
     const oldImage = user.profileImage;
 
-    user.profileImage = `/profiles/${req.file.filename}`;
+    user.profileImage = result.secure_url;
 
     await user.save();
 
-    // Delete old image
-    if (oldImage && oldImage.startsWith("/profiles/")) {
-      const oldFile = path.join(
-        process.cwd(),
-        "profiles",
-        path.basename(oldImage)
-      );
-
-      await fs.unlink(oldFile).catch(() => {});
+    if (oldImage && oldImage !== result.secure_url) {
+      await deleteCloudinaryImage(oldImage);
     }
 
     const safeUser = user.toObject();
@@ -109,19 +125,13 @@ async function UploadProfileImage(req, res) {
       message: "Profile image uploaded successfully",
       user: safeUser,
     });
-
   } catch (error) {
-    if (req.file?.path) {
-      await fs.unlink(req.file.path).catch(() => {});
-    }
-
     return res.status(500).json({
       success: false,
       message: error.message,
     });
   }
 }
-
 
 // Remove Profile Image
 async function RemoveProfileImage(req, res) {
@@ -144,21 +154,10 @@ async function RemoveProfileImage(req, res) {
 
     const oldImage = user.profileImage;
 
-    // Remove image path from MongoDB
     user.profileImage = "";
-
     await user.save();
 
-    // Delete image from folder
-    if (oldImage.startsWith("/profiles/")) {
-      const oldFile = path.join(
-        process.cwd(),
-        "profiles",
-        path.basename(oldImage)
-      );
-
-      await fs.unlink(oldFile).catch(() => {});
-    }
+    await deleteCloudinaryImage(oldImage);
 
     const safeUser = user.toObject();
     delete safeUser.password;
@@ -168,7 +167,6 @@ async function RemoveProfileImage(req, res) {
       message: "Profile image removed successfully",
       user: safeUser,
     });
-
   } catch (error) {
     return res.status(500).json({
       success: false,
@@ -176,7 +174,6 @@ async function RemoveProfileImage(req, res) {
     });
   }
 }
-
 
 module.exports = {
   UpdateProfile,

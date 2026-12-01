@@ -277,20 +277,36 @@ function Users() {
                        data-aos="fade-up"
                       className="group transition-colors duration-200 hover:bg-blue-50/30"
                     >
-                      {/* User Details */}
-                      <td className="whitespace-nowrap px-6 py-4">
-                        <div className="flex items-center gap-3.5">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-sm font-bold uppercase text-white shadow-sm">
-                            {(user.username || "U").charAt(0)}
-                          </div>
+                    {/* User Details */}
+<td className="whitespace-nowrap px-6 py-4">
+  <div className="flex items-center gap-3.5">
+    {user.profileImage ? (
+      <img
+        src={user.profileImage}
+        alt={user.username || "User"}
+        className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover shadow-sm"
+        onError={(e) => {
+          e.currentTarget.style.display = "none";
+          e.currentTarget.nextSibling.style.display = "flex";
+        }}
+      />
+    ) : null}
 
-                          <div>
-                            <p className="font-semibold text-slate-800 transition-colors group-hover:text-blue-600">
-                              {user.username}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
+    <div
+      className={`h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-sm font-bold uppercase text-white shadow-sm ${
+        user.profileImage ? "hidden" : "flex"
+      }`}
+    >
+      {(user.username || "U").charAt(0)}
+    </div>
+
+    <div>
+      <p className="font-semibold text-slate-800 transition-colors group-hover:text-blue-600">
+        {user.username}
+      </p>
+    </div>
+  </div>
+</td>
 
                       {/* Email */}
                       <td className="whitespace-nowrap px-6 py-4">
