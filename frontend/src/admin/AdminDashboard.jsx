@@ -569,7 +569,7 @@ function AdminDashboard() {
               </div>
 
               {/* ORDERS DONUT CHART */}
-              <div className="p-4 sm:p-6">
+              <div className="p-4  sm:p-6">
                 <div className="relative h-[260px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -642,7 +642,7 @@ function AdminDashboard() {
           <div
             data-aos="fade-up"
             data-aos-delay="500"
-            className="group bg-white p-6 lg:mt-10 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+            className="group bg-white p-6 mt-6 lg:mt-10 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
           >
             <div className="flex justify-between items-start">
               <div>
