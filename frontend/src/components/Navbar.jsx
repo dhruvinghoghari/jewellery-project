@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+import { toast } from "react-toastify";
+
 import {
   faGem,
   faBars,
