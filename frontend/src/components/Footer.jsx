@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Footer() {
   return (
@@ -45,10 +46,29 @@ function Footer() {
           </h3>
 
           <ul className="space-y-3 text-sm text-gray-300">
-            <li><a href="/" className="transition hover:text-[#d6b477]">Home</a></li>
-            <li><a href="/Product" className="transition hover:text-[#d6b477]">Shop All</a></li>
-            <li><a href="/about" className="transition hover:text-[#d6b477]">About Us</a></li>
-            <li><a href="/contact" className="transition hover:text-[#d6b477]">Contact</a></li>
+            <li>
+              <Link to="/" className="transition hover:text-[#d6b477]">
+                Home
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/product" className="transition hover:text-[#d6b477]">
+                Shop All
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/about" className="transition hover:text-[#d6b477]">
+                About Us
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/contact" className="transition hover:text-[#d6b477]">
+                Contact
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -59,10 +79,35 @@ function Footer() {
           </h3>
 
           <ul className="space-y-3 text-sm text-gray-300">
-            <li><a href="/shop/rings" className="transition hover:text-[#d6b477]">Rings</a></li>
-            <li><a href="/shop/necklaces" className="transition hover:text-[#d6b477]">Necklaces</a></li>
-            <li><a href="/shop/earrings" className="transition hover:text-[#d6b477]">Earrings</a></li>
-            <li><a href="/shop/bracelets" className="transition hover:text-[#d6b477]">Bracelets</a></li>
+            <li>
+              <Link to="/product?category=Rings" className="transition hover:text-[#d6b477]">
+                Rings
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/product?category=Necklaces" className="transition hover:text-[#d6b477]">
+                Necklaces
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/product?category=Earrings" className="transition hover:text-[#d6b477]">
+                Earrings
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/product?category=Bracelets" className="transition hover:text-[#d6b477]">
+                Bracelets
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/product?category=Pendants" className="transition hover:text-[#d6b477]">
+                Pendants
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -94,20 +139,6 @@ function Footer() {
           </ul>
         </div>
       </div>
-
-      {/* Copyright */}
-      <div className="border-t border-[#ffffff1a] px-6 py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-center sm:flex-row lg:px-6">
-          <p className="text-xs text-gray-400">
-            © {new Date().getFullYear()} Luxe Jewels. All rights reserved.
-          </p>
-
-          <p className="font-serif text-sm italic text-[#d6b477]">
-            Crafted with ♥ for timeless elegance
-          </p>
-        </div>
-      </div>
-
     </footer>
   );
 }
