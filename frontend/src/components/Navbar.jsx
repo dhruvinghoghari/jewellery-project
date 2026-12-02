@@ -37,6 +37,7 @@ function Navbar() {
     try {
       await logout();
       closeMenu();
+       toast.success("Logged out successfully!");
       navigate("/login");
     } catch (error) {
       console.log(error);
