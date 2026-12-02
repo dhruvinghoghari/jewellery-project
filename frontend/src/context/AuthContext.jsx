@@ -7,7 +7,7 @@ import React, {
   useCallback,
 } from "react";
 
-import axios from "axios";
+import axios from "../axios/api"
 
 const AuthContext = createContext();
 
