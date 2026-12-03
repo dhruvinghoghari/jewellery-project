@@ -327,7 +327,7 @@ export const CartProvider = ({ children }) => {
       });
 
       syncCart(response.data);
-      toast.success(response.data.message || "Cart cleared!");
+     
       return true;
     } catch (error) {
       console.error(
