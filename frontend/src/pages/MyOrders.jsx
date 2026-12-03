@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
+import CheckoutStepper from "../components/CheckoutStepper";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import {
@@ -189,6 +190,11 @@ const MyOrders = () => {
   return (
     <div className="min-h-screen bg-[#FCF6ED] px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
       <div className="max-w-6xl mx-auto">
+
+        {/* CHECKOUT STEPPER - ALL STEPS COMPLETED */}
+<div className="mb-10">
+  <CheckoutStepper currentStep={4} />
+</div>
         {/* Header */}
         <div
           data-aos="fade-down"

@@ -221,20 +221,23 @@ const Payments = () => {
           console.error("Cart Clear Error:", cartError);
         }
 
-        // Show Success Popup After Successful Order Creation
-        await OrderSuccessPopup({
-          orderId: orderId,
-          total: orderTotal,
-          paymentMethod: createdOrder.paymentMethod || "cod",
+       // Remove Payment page from browser history
+navigate("/my-orders", { replace: true });
 
-          onContinue: () => {
-            navigate("/", { replace: true });
-          },
+// Show Success Popup After Successful Order Creation
+await OrderSuccessPopup({
+  orderId: orderId,
+  total: orderTotal,
+  paymentMethod: createdOrder.paymentMethod || "cod",
 
-          onMyOrders: () => {
-            navigate("/my-orders", { replace: true });
-          },
-        });
+  onContinue: () => {
+    navigate("/", { replace: true });
+  },
+
+  onMyOrders: () => {
+    navigate("/my-orders", { replace: true });
+  },
+});
       } catch (error) {
         console.error("Create Order Error:", error.response?.data || error);
 

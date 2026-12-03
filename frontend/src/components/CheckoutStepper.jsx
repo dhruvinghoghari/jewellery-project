@@ -131,10 +131,9 @@ const labelStyles = {
 
 // ---------- Main Component ----------
 function CheckoutStepper({ currentStep = 1 }) {
-  const activeStep = Math.min(
-    Math.max(Number(currentStep) - 1, 0),
-    3
-  );
+  const activeStep = Number(currentStep) >= 4
+    ? 4
+    : Math.min(Math.max(Number(currentStep) - 1, 0), 3);
 
   return (
     <Box
