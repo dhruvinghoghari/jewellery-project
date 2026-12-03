@@ -1,6 +1,5 @@
-
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import axios from "../axios/api";
 import Pagination from "../components/Pagination";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -32,7 +31,7 @@ function Users() {
     try {
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL}/user/all-user?page=${page}&limit=${rowPerPage}&search=${encodeURIComponent(debouncedSearch)}&status=${statusFilter}&sortBy=${sortBy}`,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       const result = response.data;
@@ -53,20 +52,18 @@ function Users() {
       const response = await axios.patch(
         `${import.meta.env.VITE_API_URL}/user/user-status/${userId}`,
         { status: newStatus },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       setUsers((prevUsers) =>
         prevUsers.map((item) =>
-          item._id === userId
-            ? { ...item, ...response.data.user }
-            : item
-        )
+          item._id === userId ? { ...item, ...response.data.user } : item,
+        ),
       );
     } catch (error) {
       console.log(
         "Status update error:",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
       getUsers();
     }
@@ -82,8 +79,10 @@ function Users() {
   return (
     <div className="min-h-screen w-full bg-slate-50 p-3 font-sans sm:p-5 lg:p-6">
       {/* Main Card */}
-      <div   data-aos="fade-up" className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
+      <div
+        data-aos="fade-up"
+        className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      >
         {/* Heading */}
         <div className="px-5 py-6 md:px-7">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
@@ -97,9 +96,11 @@ function Users() {
         <div className="border-t border-slate-200" />
 
         {/* Stats Cards */}
-        <div  data-aos="zoom-in"
-  data-aos-delay="0" className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:p-6 xl:grid-cols-3">
-
+        <div
+          data-aos="zoom-in"
+          data-aos-delay="0"
+          className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:p-6 xl:grid-cols-3"
+        >
           {/* Total Users */}
           <div className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-500/5">
             <div className="flex items-center justify-between">
@@ -131,9 +132,7 @@ function Users() {
                 <p className="mt-2 text-3xl font-bold tracking-tight text-emerald-600">
                   {totalActive}
                 </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Currently active
-                </p>
+                <p className="mt-1 text-xs text-slate-400">Currently active</p>
               </div>
 
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition-all duration-300 group-hover:bg-emerald-600 group-hover:text-white">
@@ -166,7 +165,6 @@ function Users() {
 
         {/* User List Section */}
         <div className="mx-3 mb-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:mx-5 md:mx-6 md:mb-6">
-
           {/* Toolbar */}
           <div className="flex flex-col gap-5 bg-white px-4 py-5 sm:px-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="shrink-0">
@@ -179,7 +177,6 @@ function Users() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
-
               {/* Search */}
               <div className="relative w-full sm:col-span-2 lg:w-64 xl:w-72">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
@@ -232,9 +229,7 @@ function Users() {
                 <option value="lastLogin_desc">
                   Last Login (Newest First)
                 </option>
-                <option value="lastLogin_asc">
-                  Last Login (Oldest First)
-                </option>
+                <option value="lastLogin_asc">Last Login (Oldest First)</option>
               </select>
 
               {/* Reset */}
@@ -274,39 +269,40 @@ function Users() {
                   currentUsers.map((user) => (
                     <tr
                       key={user._id}
-                       data-aos="fade-up"
+                      data-aos="fade-up"
                       className="group transition-colors duration-200 hover:bg-blue-50/30"
                     >
-                    {/* User Details */}
-<td className="whitespace-nowrap px-6 py-4">
-  <div className="flex items-center gap-3.5">
-    {user.profileImage ? (
-      <img
-        src={user.profileImage}
-        alt={user.username || "User"}
-        className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover shadow-sm"
-        onError={(e) => {
-          e.currentTarget.style.display = "none";
-          e.currentTarget.nextSibling.style.display = "flex";
-        }}
-      />
-    ) : null}
+                      {/* User Details */}
+                      <td className="whitespace-nowrap px-6 py-4">
+                        <div className="flex items-center gap-3.5">
+                          {user.profileImage ? (
+                            <img
+                              src={user.profileImage}
+                              alt={user.username || "User"}
+                              className="h-10 w-10 shrink-0 rounded-full border border-slate-200 object-cover shadow-sm"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                                e.currentTarget.nextSibling.style.display =
+                                  "flex";
+                              }}
+                            />
+                          ) : null}
 
-    <div
-      className={`h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-sm font-bold uppercase text-white shadow-sm ${
-        user.profileImage ? "hidden" : "flex"
-      }`}
-    >
-      {(user.username || "U").charAt(0)}
-    </div>
+                          <div
+                            className={`h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-600 text-sm font-bold uppercase text-white shadow-sm ${
+                              user.profileImage ? "hidden" : "flex"
+                            }`}
+                          >
+                            {(user.username || "U").charAt(0)}
+                          </div>
 
-    <div>
-      <p className="font-semibold text-slate-800 transition-colors group-hover:text-blue-600">
-        {user.username}
-      </p>
-    </div>
-  </div>
-</td>
+                          <div>
+                            <p className="font-semibold text-slate-800 transition-colors group-hover:text-blue-600">
+                              {user.username}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
 
                       {/* Email */}
                       <td className="whitespace-nowrap px-6 py-4">
@@ -393,9 +389,7 @@ function Users() {
                   : "0"}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-slate-800">
-                {totalUsers}
-              </span>{" "}
+              <span className="font-semibold text-slate-800">{totalUsers}</span>{" "}
               users
             </p>
           </div>
